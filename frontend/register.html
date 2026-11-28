@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links">
+      <a href="login.html">Already registered? <strong style="color: var(--pastel-mint);">Sign In</strong></a>
+    </nav>
+  </header>
+
+  <div class="auth-container">
+    <div class="auth-card" style="max-width: 480px; border-top-color: var(--pastel-lavender);">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="auth-emblem">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.6 8.4L21 11L14.6 13.6L12 20L9.4 13.6L3 11L9.4 8.4L12 2Z" stroke="#cbb8ff" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="12" cy="11" r="2.2" fill="#7ff5d4"/>
+          </svg>
+        </div>
+        <h2>Create Account</h2>
+        <p class="subtitle">Join CareerBoost to unlock smart job matching in India</p>
+      </div>
+
+      <div id="registerMsg" class="message"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required placeholder="e.g. Rahul Sharma" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="name@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" required placeholder="Re-enter your password" autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 0.75rem; padding: 0.85rem; font-size: 0.96rem;">
+          Create My Account →
+        </button>
+      </form>
+
+      <div class="auth-links">
+        Already have an account? <a href="login.html">Sign in instead</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

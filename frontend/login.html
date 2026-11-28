@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links">
+      <a href="register.html">Don't have an account? <strong style="color: var(--pastel-mint);">Sign Up</strong></a>
+    </nav>
+  </header>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="auth-emblem">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="10" width="16" height="11" rx="3" stroke="#7ff5d4" stroke-width="1.8"/>
+            <path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10" stroke="#cbb8ff" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="15.5" r="1.6" fill="#8ce0ff"/>
+          </svg>
+        </div>
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Enter your credentials to access your job matches</p>
+      </div>
+
+      <div id="loginMsg" class="message"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="name@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 0.75rem; padding: 0.85rem; font-size: 0.96rem;">
+          Sign In to Account →
+        </button>
+      </form>
+
+      <div class="auth-links">
+        New to CareerBoost? <a href="register.html">Create a free account</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

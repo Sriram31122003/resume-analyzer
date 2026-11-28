@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analysis – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links" id="authLinks">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <div class="dashboard-header-copy">
+        <h1>Resume Analysis Breakdown</h1>
+        <p>Here are the verified technical competencies and keywords parsed from your resume.</p>
+      </div>
+      <div class="header-graphic-badge">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="18" width="5" height="10" rx="2" fill="#7ff5d4"/>
+          <rect x="13" y="11" width="5" height="17" rx="2" fill="#8ce0ff"/>
+          <rect x="22" y="5" width="5" height="23" rx="2" fill="#cbb8ff"/>
+        </svg>
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">Skill Parser</div>
+          <div style="font-size: 0.88rem; color: var(--pastel-lavender); font-weight: 700;">Dictionary Verified</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-lav" style="margin-bottom: 2rem;">
+      <h3 style="margin-bottom: 1.25rem; font-size: 1.05rem;">Extracted Technical Skills</h3>
+      <div id="skillsContainer" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+        <p style="color: var(--text-secondary);">Loading extracted skills...</p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+      <a href="job-recommendations.html" class="btn">View Matching Jobs →</a>
+      <a href="upload-resume.html" class="btn btn-outline">Upload Updated Resume</a>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/resume_v3.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', loadResumeData);
+  </script>
+</body>
+</html>

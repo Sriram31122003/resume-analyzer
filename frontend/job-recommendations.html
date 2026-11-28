@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Recommendations – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .rec-card {
+      border-radius: var(--radius-lg);
+      padding: 1.7rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .rec-card:hover {
+      border-color: var(--border-medium);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+    .rec-info { flex: 1; }
+    .rec-score {
+      text-align: center;
+      padding-left: 1.5rem;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      min-width: 110px;
+    }
+    @media(max-width:640px){
+      .rec-card { flex-direction: column; align-items: flex-start; }
+      .rec-score { border-left: none; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links" id="authLinks">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <div class="dashboard-header-copy">
+        <h1>Smart Job Recommendations</h1>
+        <p>Ranked from Highest to Lowest compatibility based on your uploaded resume skills. Minimum 20% match required to apply.</p>
+      </div>
+      <div class="header-graphic-badge">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="rgba(127,245,212,0.4)" stroke-width="2"/>
+          <path d="M18 4A14 14 0 0 1 32 18" stroke="#7ff5d4" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="5" fill="rgba(203,184,255,0.28)" stroke="#cbb8ff" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">Match Engine</div>
+          <div style="font-size: 0.88rem; color: var(--pastel-mint); font-weight: 700;">20%+ Eligible</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="recommendationsContainer">
+      <p style="color: var(--text-secondary); padding: 1.5rem 0;">Analyzing job matches...</p>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/matching.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', loadRecommendations);
+  </script>
+</body>
+</html>

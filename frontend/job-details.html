@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Details – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .back-nav {
+      margin-bottom: 1.5rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--pastel-lavender);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, rgba(203, 184, 255, 0.14), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(203, 184, 255, 0.3);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: var(--transition-fast);
+    }
+    .back-link:hover {
+      background: rgba(203, 184, 255, 0.24);
+      border-color: rgba(203, 184, 255, 0.55);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links" id="authLinks"></nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="back-nav">
+      <a href="jobs.html" class="back-link">← Back to All Jobs</a>
+    </div>
+
+    <div id="jobDetailContainer">
+      <p style="color: var(--text-secondary); padding: 1.5rem 0;">Loading job details...</p>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/jobs.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (id) {
+        loadJobDetails(id);
+      } else {
+        document.getElementById('jobDetailContainer').innerHTML = '<p class="message error">No job ID provided.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

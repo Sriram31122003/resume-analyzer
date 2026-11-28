@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerBoost – Land Your Dream Job in India</title>
+  <meta name="description" content="Upload your resume, get skill-matched with top Indian companies, and track your entire interview journey in one place.">
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="jobs.html">Browse Jobs</a>
+      <a href="login.html" id="loginLink">Sign In</a>
+      <a href="register.html" id="registerLink" class="btn">Get Started Free →</a>
+      <a href="dashboard.html"       id="dashboardLink" style="display:none;">Dashboard</a>
+      <a href="admin-dashboard.html" id="adminLink"     style="display:none;">Admin Panel</a>
+      <a href="#" id="logoutLink" class="btn btn-outline" style="display:none;">Logout</a>
+    </nav>
+  </header>
+
+  <!-- ── HERO WITH LIQUID GLASS AI MATCHING HUD ── -->
+  <section class="hero">
+    <div class="hero-split">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="dot"></span>
+          AI Skill Matching Platform • India
+        </div>
+
+        <h1>
+          Land Your<br>
+          <span class="highlight-mint">Dream Job</span><br>
+          <span class="text-lavender">Faster &amp; Smarter</span>
+        </h1>
+
+        <p>Upload your resume once. Our intelligent parser extracts your technical skills, calculates your exact compatibility for top Indian roles, and unlocks applications with a 20%+ match score.</p>
+
+        <div class="hero-cta">
+          <a href="register.html" class="btn btn-lg">Analyze My Resume →</a>
+          <a href="jobs.html" class="btn btn-outline btn-lg">Explore All Jobs</a>
+        </div>
+      </div>
+
+      <!-- High-Level Liquid Glass Visual Showcase -->
+      <div class="hero-visual-stage" aria-hidden="true">
+        <div class="hud-float-badge top-right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z" fill="#7ff5d4"/>
+          </svg>
+          AI Skill Graph Active
+        </div>
+
+        <div class="hero-glass-hud">
+          <div class="hud-topbar">
+            <div class="hud-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="hud-pill">Live Resume Telemetry</span>
+          </div>
+
+          <div class="hud-grid">
+            <div class="hud-panel">
+              <div class="hud-scan-line"></div>
+              <div style="display:flex; align-items:center; gap:0.65rem; margin-bottom:0.65rem;">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                  <rect x="3" y="2" width="30" height="32" rx="7" fill="rgba(127,245,212,0.14)" stroke="#7ff5d4" stroke-width="1.5"/>
+                  <path d="M10 12H26M10 18H22M10 24H18" stroke="#8ce0ff" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                  <div style="font-size:0.82rem; font-weight:700; color:#f8fafc;">Resume_2026.pdf</div>
+                  <div style="font-size:0.7rem; color:#7ff5d4;">14 Skills Verified</div>
+                </div>
+              </div>
+              <div class="hud-skill-row">
+                <span class="hud-chip">React</span>
+                <span class="hud-chip sky">Node.js</span>
+                <span class="hud-chip lav">MongoDB</span>
+                <span class="hud-chip">TypeScript</span>
+                <span class="hud-chip sky">AWS</span>
+                <span class="hud-chip lav">Docker</span>
+              </div>
+            </div>
+
+            <div class="hud-panel hud-gauge-wrap">
+              <svg class="hud-svg-ring" viewBox="0 0 110 110">
+                <defs>
+                  <linearGradient id="hudRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7ff5d4"/>
+                    <stop offset="55%" stop-color="#8ce0ff"/>
+                    <stop offset="100%" stop-color="#cbb8ff"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="55" cy="55" r="42" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/>
+                <circle class="hud-ring-progress" cx="55" cy="55" r="42" stroke="url(#hudRingGrad)" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <text x="55" y="54" text-anchor="middle" fill="#f8fafc" font-family="Outfit, sans-serif" font-size="22" font-weight="800">94%</text>
+                <text x="55" y="70" text-anchor="middle" fill="#a5b4cf" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2">MATCH</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="hud-match-footer">
+            <div>
+              <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">Senior Full-Stack Engineer</div>
+              <div style="font-size:0.74rem; color:#a5b4cf;">Bangalore • ₹24L – ₹34L • Eligible</div>
+            </div>
+            <span style="padding:0.32rem 0.78rem; border-radius:999px; font-size:0.74rem; font-weight:700; background:rgba(127,245,212,0.2); border:1px solid rgba(127,245,212,0.45); color:#7ff5d4;">
+              Ready to Apply
+            </span>
+          </div>
+        </div>
+
+        <div class="hud-float-badge bottom-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#cbb8ff" stroke-width="2"/>
+            <path d="M8.5 12.5L11 15L16 9.5" stroke="#7ff5d4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Direct HR Interview Alerts
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat counters strip with liquid glass dividers -->
+    <div class="stat-strip">
+      <div class="strip-item">
+        <div class="num">15+</div>
+        <div class="lbl">Active Listings</div>
+      </div>
+      <div class="strip-item">
+        <div class="num">8+</div>
+        <div class="lbl">Tech Hubs</div>
+      </div>
+      <div class="strip-item">
+        <div class="num">50+</div>
+        <div class="lbl">Skills Indexed</div>
+      </div>
+      <div class="strip-item">
+        <div class="num">20%</div>
+        <div class="lbl">Min Match Req</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── UNIQUE FEATURE CARDS WITH CUSTOM VECTOR GRAPHICS ── -->
+  <div class="features-container">
+    <div class="features-header">
+      <h2>Everything You Need To Get Hired</h2>
+      <p>Clean, transparent, and direct connection with top hiring teams across India.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">Instant Parser</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M14 2H7C5.9 2 5 2.9 5 4V20C5 21.1 5.9 22 7 22H17C18.1 22 19 21.1 19 20V7L14 2Z" stroke="#7ff5d4" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M14 2V7H19M9 13H15M9 17H13" stroke="#8ce0ff" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <h3>Automatic Skill Extraction</h3>
+        <p>Upload your PDF resume. Our dictionary parser extracts programming languages, cloud stacks, and frameworks in seconds.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">Fair Threshold</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#cbb8ff" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="4" stroke="#7ff5d4" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="1.5" fill="#cbb8ff"/>
+            </svg>
+          </span>
+        </div>
+        <h3>20% Compatibility Check</h3>
+        <p>Know exactly where you stand before applying. Clear breakdown of matched versus missing skills for every role.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">Indian Tech</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21C15.5 17.4 19 14.1 19 9.8C19 5.9 15.9 3 12 3C8.1 3 5 5.9 5 9.8C5 14.1 8.5 17.4 12 21Z" stroke="#8ce0ff" stroke-width="1.8"/>
+              <circle cx="12" cy="9.5" r="2.6" fill="#7ff5d4"/>
+            </svg>
+          </span>
+        </div>
+        <h3>Top Hubs &amp; Rupee Salaries</h3>
+        <p>Curated tech jobs from Bangalore, Pune, Hyderabad, Chennai, Noida, and Mumbai with transparent ₹ INR packages.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">HR Direct</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="16" rx="3" stroke="#ffc9a3" stroke-width="1.8"/>
+              <path d="M3 10H21M8 3V6M16 3V6M9 15L11 17L15.5 12.5" stroke="#7ff5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <h3>Interview Scheduling</h3>
+        <p>Recruiters review your parsed profile and schedule interviews directly with exact date &amp; time alerts on your dashboard.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">Full Transparency</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4 17L9.5 11.5L13.5 15.5L20 8" stroke="#ffadc2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 8H20V12" stroke="#7ff5d4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <h3>Live Status Tracker</h3>
+        <p>Track your application journey step by step: from Pending review to Interview Scheduled, Hired, or Not Selected.</p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-top">
+          <span class="feat-badge">Recruiter Suite</span>
+          <span class="feat-icon-orb">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L19 6V11.5C19 16.2 16 19.8 12 21C8 19.8 5 16.2 5 11.5V6L12 3Z" stroke="#ffe89e" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9.5 12L11.2 13.8L15 10" stroke="#7ff5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <h3>Admin Command Center</h3>
+        <p>Dedicated portal for hiring managers to post roles, inspect candidate resumes, and update hiring pipeline status.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA BANNER ── -->
+  <div class="cta-banner">
+    <h2>Ready to Accelerate Your Career?</h2>
+    <p>Join career-driven professionals and discover roles tailored to your exact skillset.</p>
+    <a href="register.html" class="btn btn-lg">Create Free Account →</a>
+  </div>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent · All rights reserved.
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  phone: {
+    type: String,
+  },
+  education: {
+    type: String,
+  },
+  graduationYear: {
+    type: Number,
+  },
+  preferredRole: {
+    type: String,
+  },
+  location: {
+    type: String,
+  },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user',
+  }
+}, {
+  timestamps: true,
+});
+
+// Compare password (supports plain-text passwords and legacy bcrypt hashes)
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (enteredPassword === this.password) {
+    return true;
+  }
+  if (typeof this.password === 'string' && /^\$2[aby]\$/.test(this.password)) {
+    return await bcrypt.compare(enteredPassword, this.password);
+  }
+  return false;
+};
+
+const User = mongoose.model('User', userSchema);
+module.exports = User;

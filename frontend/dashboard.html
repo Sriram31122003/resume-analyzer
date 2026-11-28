@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Dashboard – CareerBoost</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="dashboard.html" class="logo">
+      <span class="logo-dot"></span>
+      CareerBoost
+    </a>
+    <nav class="nav-links" id="authLinks"></nav>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <div class="dashboard-header-copy">
+        <h1>Welcome back, <span id="userNameDisplay" class="text-mint">there</span>!</h1>
+        <p>Here is your career matching overview and active application updates.</p>
+      </div>
+      <div class="header-graphic-badge">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="15" stroke="rgba(127,245,212,0.35)" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="9" stroke="rgba(140,224,255,0.55)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="18" cy="18" r="3.5" fill="#7ff5d4"/>
+        </svg>
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">AI Telemetry</div>
+          <div style="font-size: 0.88rem; color: var(--pastel-mint); font-weight: 700;">Live Match Sync</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Main Pastel Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Profile Completion</h3>
+        <div class="value" id="profileCompletion">25%</div>
+        <a href="upload-resume.html" id="profileLink">Complete Profile →</a>
+      </div>
+      <div class="stat-card">
+        <h3>Resume Status</h3>
+        <div class="value" style="font-size: 1.5rem;" id="resumeStatus">Not Uploaded</div>
+        <a href="upload-resume.html" id="resumeStatusLink">Upload Resume →</a>
+      </div>
+      <div class="stat-card">
+        <h3>Skills Detected</h3>
+        <div class="value" id="totalSkills">0</div>
+        <a href="upload-resume.html">Manage Skills →</a>
+      </div>
+      <div class="stat-card">
+        <h3>Average Compatibility</h3>
+        <div class="value" id="avgMatch">N/A</div>
+        <a href="job-recommendations.html">View Matches →</a>
+      </div>
+    </div>
+
+    <!-- My Applications Section -->
+    <div style="margin-top: 3rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h2>My Applications</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Track live progress and scheduled interview alerts.</p>
+        </div>
+        <a href="jobs.html" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.48rem 1.15rem;">
+          Find More Jobs →
+        </a>
+      </div>
+      <div id="myApplicationsContainer">
+        <p style="color: var(--text-secondary); padding: 1.5rem 0;">Loading your applications...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
+  </footer>
+
+  <script src="js/liquid-ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/resume_v3.js"></script>
+</body>
+</html>
