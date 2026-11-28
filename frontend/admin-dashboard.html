@@ -51,6 +51,29 @@
     .admin-stat-card:nth-child(2) .value { color: var(--pastel-lavender); }
     .admin-stat-card:nth-child(3) .value { color: var(--pastel-sky); }
     .admin-stat-card:nth-child(4) .value { color: var(--pastel-peach); }
+    .active-postings-card {
+      display: flex;
+      flex-direction: column;
+      align-self: flex-start;
+      max-height: 780px;
+    }
+    .active-postings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .active-postings-scroll {
+      overflow-y: auto;
+      max-height: 640px;
+      padding-right: 0.5rem;
+    }
+    .active-postings-scroll .list-item:last-child {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
@@ -163,9 +186,12 @@
         </div>
 
         <!-- Manage Jobs List -->
-        <div>
-          <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem;">Active Postings</h2>
-          <div id="adminJobsList">
+        <div class="card card-sky active-postings-card">
+          <div class="active-postings-header">
+            <h2 style="font-size: 1.35rem; margin: 0;">Active Postings</h2>
+            <span id="activeJobsCount" class="hud-pill">0 Total</span>
+          </div>
+          <div id="adminJobsList" class="active-postings-scroll">
             <p style="color: var(--text-secondary);">Loading jobs...</p>
           </div>
         </div>

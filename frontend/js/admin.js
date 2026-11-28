@@ -93,6 +93,8 @@ const loadAdminJobs = async (token) => {
     const jobs = await res.json();
     
     const container = document.getElementById('adminJobsList');
+    const countBadge = document.getElementById('activeJobsCount');
+    if (countBadge) countBadge.textContent = `${jobs.length} Total`;
     if (!container) return;
 
     if (jobs.length === 0) {
