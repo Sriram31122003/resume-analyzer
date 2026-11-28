@@ -1,4 +1,5 @@
-const REC_API_URL = 'http://localhost:5000/api/matches/recommendations';
+window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
+const REC_API_URL = `${window.API_ORIGIN}/api/matches/recommendations`;
 
 const loadRecommendations = async () => {
   const token = localStorage.getItem('token');

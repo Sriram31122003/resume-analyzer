@@ -1,4 +1,5 @@
-const RESUME_API_URL = 'http://localhost:5000/api/resume';
+window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
+const RESUME_API_URL = `${window.API_ORIGIN}/api/resume`;
 
 // Handle Resume Upload
 const uploadBtn = document.getElementById('uploadBtn');
@@ -135,7 +136,7 @@ const loadResumeData = async () => {
       
       // Fetch Matches to calculate average
       try {
-        const matchesRes = await fetch('http://localhost:5000/api/matches/my-matches', {
+        const matchesRes = await fetch(`${window.API_ORIGIN}/api/matches/my-matches`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (matchesRes.ok) {
@@ -156,7 +157,7 @@ const loadResumeData = async () => {
 
     // Fetch My Applications
     try {
-      const appRes = await fetch('http://localhost:5000/api/applications/my-applications', {
+      const appRes = await fetch(`${window.API_ORIGIN}/api/applications/my-applications`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const container = document.getElementById('myApplicationsContainer');

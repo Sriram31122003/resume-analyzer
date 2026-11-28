@@ -1,5 +1,6 @@
-const JOBS_API_URL = 'http://localhost:5000/api/jobs';
-const ADMIN_API_URL = 'http://localhost:5000/api/admin';
+window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
+const JOBS_API_URL = `${window.API_ORIGIN}/api/jobs`;
+const ADMIN_API_URL = `${window.API_ORIGIN}/api/admin`;
 
 // Check Auth
 const checkAdminAuth = () => {
@@ -229,7 +230,7 @@ const deleteUser = async (id) => {
 // Fetch and display Applications
 const loadAdminApplications = async (token) => {
   try {
-    const res = await fetch(`http://localhost:5000/api/applications/all`, {
+    const res = await fetch(`${window.API_ORIGIN}/api/applications/all`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     
@@ -299,7 +300,7 @@ window.updateApplicationStatus = async (id, status, interviewDate) => {
   if (interviewDate) body.interviewDate = interviewDate;
 
   try {
-    const res = await fetch(`http://localhost:5000/api/applications/${id}/status`, {
+    const res = await fetch(`${window.API_ORIGIN}/api/applications/${id}/status`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -330,7 +331,7 @@ window.openHRModal = async (appId) => {
   currentAppId = appId;
 
   try {
-    const res = await fetch(`http://localhost:5000/api/applications/${appId}/details`, {
+    const res = await fetch(`${window.API_ORIGIN}/api/applications/${appId}/details`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
 
@@ -364,7 +365,7 @@ window.openHRModal = async (appId) => {
     if (resume && resume.filePath) {
       // filePath stored as backend path e.g. backend/uploads/file.pdf, serve via /uploads/
       const fileName = resume.filePath.split(/[\\/]/).pop();
-      viewResumeBtn.href = `http://localhost:5000/uploads/${fileName}`;
+      viewResumeBtn.href = `${window.API_ORIGIN}/uploads/${fileName}`;
       resumeSection.style.display = 'block';
     } else {
       resumeSection.style.display = 'none';

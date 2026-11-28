@@ -1,4 +1,5 @@
-const API_URL = 'http://localhost:5000/api/auth';
+window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
+const API_URL = `${window.API_ORIGIN}/api/auth`;
 
 // Utility to show messages
 const showMessage = (msgId, text, type) => {

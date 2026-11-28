@@ -1,5 +1,6 @@
-const JOBS_API_URL = 'http://localhost:5000/api/jobs';
-const MATCHES_API_URL = 'http://localhost:5000/api/matches';
+window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
+const JOBS_API_URL = `${window.API_ORIGIN}/api/jobs`;
+const MATCHES_API_URL = `${window.API_ORIGIN}/api/matches`;
 
 // Load All Jobs (Browse)
 const loadAllJobs = async () => {
@@ -165,7 +166,7 @@ window.applyForJob = async (btn, jobId) => {
   btn.disabled = true;
   
   try {
-    const res = await fetch(`http://localhost:5000/api/applications/${jobId}`, {
+    const res = await fetch(`${window.API_ORIGIN}/api/applications/${jobId}`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`
