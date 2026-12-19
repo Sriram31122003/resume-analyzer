@@ -1,3 +1,5 @@
+const path = require('path');
+const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const { exec } = require('child_process');
 
@@ -43,6 +45,9 @@ const attachConnectionListeners = (retryDelayMs) => {
  * When retry=true (used by server.js), keeps retrying instead of crashing on transient failures.
  */
 const connectDB = async ({ retry = false, retryDelayMs = 5000 } = {}) => {
+  if (!process.env.MONGO_URI) {
+    dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  }
   const mongoUri = process.env.MONGO_URI;
   if (!mongoUri) {
     console.error('MONGO_URI is missing in .env');

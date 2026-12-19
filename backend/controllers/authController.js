@@ -1,8 +1,17 @@
+const path = require('path');
+const dotenv = require('dotenv');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
+const getJwtSecret = () => {
+  if (!process.env.JWT_SECRET) {
+    dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  }
+  return process.env.JWT_SECRET;
+};
+
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+  return jwt.sign({ id }, getJwtSecret(), {
     expiresIn: '30d',
   });
 };
@@ -37,6 +46,7 @@ const registerUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        employmentStatus: user.employmentStatus,
         token: generateToken(user._id),
       });
     } else {
@@ -62,6 +72,7 @@ const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        employmentStatus: user.employmentStatus,
         token: generateToken(user._id),
       });
     } else {
@@ -72,7 +83,7 @@ const loginUser = async (req, res) => {
   }
 };
 
-// @desc    Get user profile
+// @desc    Get user profile (always fresh from DB, includes employmentStatus)
 // @route   GET /api/auth/profile
 // @access  Private
 const getUserProfile = async (req, res) => {
@@ -89,8 +100,38 @@ const getUserProfile = async (req, res) => {
   }
 };
 
+// @desc    Update own basic profile fields (never allows changing role or employmentStatus)
+// @route   PUT /api/auth/profile
+// @access  Private
+const updateUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const { name, phone, education, graduationYear, preferredRole, location } = req.body;
+    if (typeof name === 'string' && name.trim()) user.name = name.trim();
+    if (phone !== undefined) user.phone = String(phone).trim();
+    if (education !== undefined) user.education = String(education).trim();
+    if (graduationYear !== undefined && graduationYear !== '') {
+      const yr = Number(graduationYear);
+      if (!Number.isNaN(yr)) user.graduationYear = yr;
+    }
+    if (preferredRole !== undefined) user.preferredRole = String(preferredRole).trim();
+    if (location !== undefined) user.location = String(location).trim();
+
+    await user.save();
+    const safeUser = await User.findById(user._id).select('-password');
+    res.json(safeUser);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getUserProfile,
+  updateUserProfile,
 };

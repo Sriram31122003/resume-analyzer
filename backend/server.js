@@ -7,7 +7,12 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const resumeRoutes = require('./routes/resumeRoutes');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing in .env');
+  process.exit(1);
+}
 
 const app = express();
 

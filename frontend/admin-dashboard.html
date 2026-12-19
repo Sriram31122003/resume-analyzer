@@ -3,241 +3,283 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Command Center – CareerBoost</title>
+  <title>HR Management Dashboard — CareerBoost</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    .admin-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 1.75rem;
-    }
-    @media(max-width: 820px) {
-      .admin-grid { grid-template-columns: 1fr; }
-    }
-    .admin-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1.15rem;
-      margin-bottom: 2rem;
-    }
-    .admin-stat-card {
-      border-radius: var(--radius-md);
-      padding: 1.45rem 1.5rem;
-    }
-    .admin-stat-card:hover {
-      border-color: var(--border-medium);
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-card);
-    }
-    .admin-stat-card:nth-child(1) { border-top: 2px solid var(--pastel-mint); }
-    .admin-stat-card:nth-child(2) { border-top: 2px solid var(--pastel-lavender); }
-    .admin-stat-card:nth-child(3) { border-top: 2px solid var(--pastel-sky); }
-    .admin-stat-card:nth-child(4) { border-top: 2px solid var(--pastel-peach); }
-    .admin-stat-card h3 {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 0.5rem;
-    }
-    .admin-stat-card .value {
-      font-family: 'Outfit', sans-serif;
-      font-size: 2.15rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-    .admin-stat-card:nth-child(1) .value { color: var(--pastel-mint); }
-    .admin-stat-card:nth-child(2) .value { color: var(--pastel-lavender); }
-    .admin-stat-card:nth-child(3) .value { color: var(--pastel-sky); }
-    .admin-stat-card:nth-child(4) .value { color: var(--pastel-peach); }
-    .active-postings-card {
-      display: flex;
-      flex-direction: column;
-      align-self: flex-start;
-      max-height: 780px;
-    }
-    .active-postings-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.15rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .active-postings-scroll {
-      overflow-y: auto;
-      max-height: 640px;
-      padding-right: 0.5rem;
-    }
-    .active-postings-scroll .list-item:last-child {
-      margin-bottom: 0;
-    }
-  </style>
 </head>
-<body>
-  <header>
-    <a href="admin-dashboard.html" class="logo">
-      <span class="logo-dot"></span>
-      CareerBoost
-      <span style="font-size: 0.68rem; background: rgba(203, 184, 255, 0.18); border: 1px solid rgba(203, 184, 255, 0.42); color: var(--pastel-lavender); padding: 0.22rem 0.65rem; border-radius: var(--radius-full); font-weight: 700; letter-spacing: 0.06em;">ADMIN PORTAL</span>
-    </a>
-    <nav class="nav-links" id="authLinks">
-      <a href="admin-dashboard.html">Admin Panel</a>
-      <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
-    </nav>
-  </header>
+<body class="has-sidebar hr-workspace">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main class="dashboard-container">
-    <div class="dashboard-header">
-      <div class="dashboard-header-copy">
-        <h1>Admin Command Center</h1>
-        <p>Manage job postings, review applicant compatibility, and schedule interview rounds.</p>
-      </div>
-      <div class="header-graphic-badge">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <path d="M16 4L26 8.2V15.4C26 21.6 21.8 26.6 16 28.2C10.2 26.6 6 21.6 6 15.4V8.2L16 4Z" stroke="#cbb8ff" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M12.2 16.2L14.8 18.8L20.2 13.4" stroke="#7ff5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div>
-          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">Recruiter Suite</div>
-          <div style="font-size: 0.88rem; color: var(--pastel-lavender); font-weight: 700;">Full Pipeline Control</div>
-        </div>
-      </div>
-    </div>
+  <div class="app-shell" id="appShell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
 
-    <div class="admin-tabs">
-      <div class="admin-tab active" data-tab="overview">System Overview</div>
-      <div class="admin-tab" data-tab="jobs">Manage Jobs</div>
-      <div class="admin-tab" data-tab="users">User Directory</div>
-      <div class="admin-tab" data-tab="applications">Job Applications</div>
-    </div>
+    <div class="app-content">
+      <header class="app-topbar" id="appTopbar"></header>
 
-    <!-- OVERVIEW TAB -->
-    <div id="overview" class="tab-content active">
-      <div class="admin-stats">
-        <div class="admin-stat-card">
-          <h3>Total Users</h3>
-          <div class="value" id="statUsers">-</div>
-        </div>
-        <div class="admin-stat-card">
-          <h3>Resumes Uploaded</h3>
-          <div class="value" id="statResumes">-</div>
-        </div>
-        <div class="admin-stat-card">
-          <h3>Active Jobs</h3>
-          <div class="value" id="statJobs">-</div>
-        </div>
-        <div class="admin-stat-card">
-          <h3>Matches Generated</h3>
-          <div class="value" id="statMatches">-</div>
-        </div>
-      </div>
-
-      <div class="card card-lav">
-        <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Welcome to the Recruiter &amp; Admin Suite</h3>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
-          Use the navigation tabs above to manage all live career listings, inspect registered candidates, download parsed PDF resumes, and schedule virtual or on-site interviews.
-        </p>
-      </div>
-    </div>
-
-    <!-- JOBS TAB -->
-    <div id="jobs" class="tab-content">
-      <div class="admin-grid">
-        <!-- Create Job Form -->
-        <div class="card card-mint" style="align-self: flex-start;">
-          <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem;">Post a New Job</h2>
-          <div id="adminMsg" class="message"></div>
-          <form id="createJobForm">
-            <div class="form-group">
-              <label for="title">Job Title</label>
-              <input type="text" id="title" required placeholder="e.g. Senior Backend Engineer">
-            </div>
-            <div class="form-group">
-              <label for="company">Company</label>
-              <input type="text" id="company" required placeholder="e.g. Swiggy, Razorpay, TCS">
-            </div>
-            <div class="form-group">
-              <label for="location">Location</label>
-              <input type="text" id="location" required placeholder="e.g. Bangalore, KA (Hybrid)">
-            </div>
-            <div class="form-group">
-              <label for="salaryRange">Salary Range (INR)</label>
-              <input type="text" id="salaryRange" placeholder="e.g. ₹18L - ₹26L">
-            </div>
-            <div class="form-group">
-              <label for="experienceLevel">Experience Level</label>
-              <input type="text" id="experienceLevel" placeholder="e.g. Mid-Senior Level">
-            </div>
-            <div class="form-group">
-              <label for="requiredSkills">Required Skills (Comma separated)</label>
-              <input type="text" id="requiredSkills" required placeholder="e.g. Node.js, Python, MongoDB, AWS">
-            </div>
-            <div class="form-group">
-              <label for="description">Job Description</label>
-              <textarea id="description" rows="4" required placeholder="Describe responsibilities and requirements..."></textarea>
-            </div>
-            <button type="submit" class="btn" id="submitJobBtn" style="width: 100%; margin-top: 0.5rem;">
-              Publish Job Listing →
-            </button>
-          </form>
-        </div>
-
-        <!-- Manage Jobs List -->
-        <div class="card card-sky active-postings-card">
-          <div class="active-postings-header">
-            <h2 style="font-size: 1.35rem; margin: 0;">Active Postings</h2>
-            <span id="activeJobsCount" class="hud-pill">0 Total</span>
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1>HR Recruitment Command Center</h1>
+            <p>Manage registered candidates, hiring pipelines, interview schedules, and job postings.</p>
           </div>
-          <div id="adminJobsList" class="active-postings-scroll">
-            <p style="color: var(--text-secondary);">Loading jobs...</p>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="switchHRSection('candidates')">View Candidates</button>
+            <button type="button" class="btn" onclick="switchHRSection('applications')">Manage Hiring Pipeline</button>
           </div>
         </div>
+
+        <!-- HR Section Tabs (Synced with HR Sidebar) -->
+        <div class="admin-tabs">
+          <div class="admin-tab active" data-tab="overview">HR Overview</div>
+          <div class="admin-tab" data-tab="candidates">Candidate Management</div>
+          <div class="admin-tab" data-tab="applications">Applications &amp; Hiring</div>
+          <div class="admin-tab" data-tab="jobs">Job Postings</div>
+        </div>
+
+        <!-- 1. HR OVERVIEW -->
+        <div id="overview" class="tab-content active">
+          <!-- 7 Required HR Statistics -->
+          <div class="hr-kpi-grid">
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Total Candidates</h3></div>
+              <div class="value" id="statCandidates">-</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Total Applications</h3></div>
+              <div class="value" id="statApplications">-</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Shortlisted</h3></div>
+              <div class="value" style="color:var(--accent);" id="statShortlisted">-</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Interviews Scheduled</h3></div>
+              <div class="value" style="color:var(--info);" id="statInterviews">-</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Selected</h3></div>
+              <div class="value" style="color:#0e7490;" id="statSelected">-</div>
+            </div>
+            <div class="admin-stat-card" style="border-color: var(--success-border); background: var(--success-soft);">
+              <div class="stat-top"><h3 style="color:#065f46;">Hired</h3></div>
+              <div class="value" style="color:var(--success);" id="statHired">-</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="stat-top"><h3>Rejected</h3></div>
+              <div class="value" style="color:var(--danger);" id="statRejected">-</div>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Hiring Pipeline Distribution</div>
+                  <div class="card-subtitle">Live stage breakdown across all submitted applications</div>
+                </div>
+                <span class="role-pill" id="hrActiveJobsBadge">0 Active Jobs</span>
+              </div>
+              <div id="hrFunnelBars">
+                <p style="font-size:0.875rem; color:var(--text-muted);">Loading pipeline metrics...</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent Hiring Activity</div>
+                  <div class="card-subtitle">Latest HR status changes &amp; audit trail</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="switchHRSection('applications')">Open pipeline</button>
+              </div>
+              <div id="hrRecentActivity">
+                <p style="font-size:0.875rem; color:var(--text-muted);">Loading recent activity...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CANDIDATE MANAGEMENT -->
+        <div id="candidates" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Candidate Management Directory</div>
+                <div class="card-subtitle">Inspect registered candidates, resumes, employment status, and application histories</div>
+              </div>
+              <span id="candidatesFilterCount" class="role-pill">0 Candidates</span>
+            </div>
+
+            <div class="toolbar" style="box-shadow:none; background:var(--bg-hover); margin-bottom:1.1rem;">
+              <input type="search" id="candidateSearch" class="control-input toolbar-search" placeholder="Search candidates by name, email, skills, location, or hired company...">
+              <select id="candidateFilter" class="control-input toolbar-select">
+                <option value="">All candidates</option>
+                <option value="hired">Hired</option>
+                <option value="seeking">Not hired</option>
+                <option value="resume">With resume</option>
+                <option value="applied">Has applications</option>
+              </select>
+            </div>
+
+            <div id="hrCandidatesList">
+              <p style="color: var(--text-muted); font-size:0.875rem;">Loading registered candidates...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. APPLICATIONS & HIRING MANAGEMENT -->
+        <div id="applications" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Applications &amp; Hiring Status Management</div>
+                <div class="card-subtitle">Filter applications, review candidate fit, schedule interviews, and mark candidates Hired</div>
+              </div>
+              <span id="appsFilterCount" class="role-pill">0 Applications</span>
+            </div>
+
+            <div class="toolbar" style="box-shadow:none; background:var(--bg-hover); margin-bottom:1.1rem;">
+              <input type="search" id="adminAppSearch" class="control-input toolbar-search" placeholder="Search by candidate name, email, job role, or company...">
+              <select id="adminAppStatusFilter" class="control-input toolbar-select">
+                <option value="">All statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Interview Scheduled">Interview Scheduled</option>
+                <option value="Selected">Selected</option>
+                <option value="Hired">Hired</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+
+            <div id="adminApplicationsList">
+              <p style="color: var(--text-muted); font-size:0.875rem;">Loading applications...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. JOB POSTINGS -->
+        <div id="jobs" class="tab-content">
+          <div class="admin-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Post a New Job</div>
+                  <div class="card-subtitle">Published immediately to the job board</div>
+                </div>
+              </div>
+              <div id="adminMsg" class="message"></div>
+              <form id="createJobForm">
+                <div class="form-group">
+                  <label for="title">Job Title</label>
+                  <input type="text" id="title" required placeholder="e.g. Senior Backend Engineer">
+                </div>
+                <div class="form-group">
+                  <label for="company">Company</label>
+                  <input type="text" id="company" required placeholder="e.g. Swiggy, Razorpay, TCS">
+                </div>
+                <div class="form-group">
+                  <label for="location">Location</label>
+                  <input type="text" id="location" required placeholder="e.g. Bangalore, KA">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                  <div class="form-group">
+                    <label for="salaryRange">Salary Range (INR)</label>
+                    <input type="text" id="salaryRange" placeholder="e.g. ₹18L - ₹26L">
+                  </div>
+                  <div class="form-group">
+                    <label for="experienceLevel">Experience Level</label>
+                    <input type="text" id="experienceLevel" placeholder="e.g. Mid-Senior Level">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="requiredSkills">Required Skills (Comma separated)</label>
+                  <input type="text" id="requiredSkills" required placeholder="e.g. Node.js, Python, MongoDB, AWS">
+                </div>
+                <div class="form-group">
+                  <label for="description">Job Description</label>
+                  <textarea id="description" rows="4" required placeholder="Describe responsibilities and requirements..."></textarea>
+                </div>
+                <button type="submit" class="btn" id="submitJobBtn" style="width: 100%;">
+                  Publish Job Listing
+                </button>
+              </form>
+            </div>
+
+            <div class="card active-postings-card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Active Postings</div>
+                  <div class="card-subtitle">Scroll inside to search or remove roles</div>
+                </div>
+                <span id="activeJobsCount" class="role-pill">0 Total</span>
+              </div>
+              <div style="margin-bottom: 0.85rem;">
+                <input type="search" id="adminJobSearch" class="control-input" placeholder="Search active postings...">
+              </div>
+              <div id="adminJobsList" class="active-postings-scroll">
+                <p style="color: var(--text-muted); font-size:0.875rem;">Loading jobs...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 CareerBoost</span>
+        <span>HR Recruitment &amp; Candidate Management Portal</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Candidate Profile & Applications Modal -->
+  <div class="modal-overlay" id="candidateProfileModal">
+    <div class="modal-box" style="max-width: 660px;">
+      <button class="modal-close" onclick="closeCandidateModal()">&times;</button>
+      <h2 style="font-size: 1.25rem; margin-bottom: 1.15rem;">Candidate Profile &amp; Applications</h2>
+
+      <div class="profile-section">
+        <h4>Candidate Identity</h4>
+        <p id="candModalName" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);"></p>
+        <p id="candModalMeta" style="color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem;"></p>
+        <div id="candModalEmpBadge" style="margin-top: 0.55rem;"></div>
+      </div>
+
+      <div class="profile-section">
+        <h4>Resume &amp; Skills</h4>
+        <div id="candModalResumeInfo" style="margin-bottom: 0.55rem; font-size: 0.85rem;"></div>
+        <div id="candModalSkills" style="display: flex; flex-wrap: wrap; gap: 0.25rem;"></div>
+      </div>
+
+      <div class="profile-section">
+        <h4>Submitted Applications</h4>
+        <div id="candModalApps"></div>
       </div>
     </div>
+  </div>
 
-    <!-- USERS TAB -->
-    <div id="users" class="tab-content">
-      <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem;">Registered Users</h2>
-      <div id="adminUsersList">
-        <p style="color: var(--text-secondary);">Loading user directory...</p>
-      </div>
-    </div>
-
-    <!-- APPLICATIONS TAB -->
-    <div id="applications" class="tab-content">
-      <h2 style="font-size: 1.35rem; margin-bottom: 1.25rem;">Submitted Applications &amp; Pipeline</h2>
-      <div id="adminApplicationsList">
-        <p style="color: var(--text-secondary);">Loading applications...</p>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- HR Profile Modal -->
+  <!-- HR Application Status Update Modal -->
   <div class="modal-overlay" id="hrModal">
     <div class="modal-box">
       <button class="modal-close" onclick="closeHRModal()">&times;</button>
-      <h2 id="modalTitle" style="font-size: 1.45rem; margin-bottom: 1.25rem;">Candidate Review &amp; Pipeline</h2>
+      <h2 id="modalTitle" style="font-size: 1.25rem; margin-bottom: 1.15rem;">Manage Application Hiring Status</h2>
 
       <div class="profile-section">
         <h4>Applicant Profile</h4>
-        <p id="modalName" style="font-size: 1.15rem; font-weight: 700; color: var(--text-bright);"></p>
-        <p id="modalEmail" style="color: var(--text-secondary); font-size: 0.88rem;"></p>
+        <p id="modalName" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);"></p>
+        <p id="modalEmail" style="color: var(--text-muted); font-size: 0.84rem;"></p>
+        <div id="modalEmpStatus" style="margin-top:0.4rem;"></div>
       </div>
 
       <div class="profile-section">
         <h4>Target Position</h4>
-        <p id="modalJob" style="font-size: 1.05rem; color: var(--text-primary);"></p>
+        <p id="modalJob" style="font-size: 0.95rem; color: var(--text-primary); font-weight:500;"></p>
       </div>
 
       <div class="profile-section">
-        <h4>Resume Compatibility</h4>
+        <h4>Compatibility &amp; ATS Score</h4>
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.85rem; color: var(--text-secondary);">Calculated Match Score</span>
-          <span id="modalMatchScore" style="font-size: 1.35rem; font-weight: 800;"></span>
+          <span style="font-size: 0.84rem; color: var(--text-secondary);" id="modalAtsLabel">Calculated Match Score</span>
+          <span id="modalMatchScore" style="font-size: 1.2rem; font-weight: 800;" class="tabular-nums"></span>
         </div>
         <div class="match-bar-wrap">
           <div class="match-bar-fill" id="modalMatchBar"></div>
@@ -246,52 +288,56 @@
 
       <div class="profile-section">
         <h4>Detected Skills</h4>
-        <div id="modalSkills" style="display: flex; flex-wrap: wrap; gap: 0.3rem;"></div>
+        <div id="modalSkills" style="display: flex; flex-wrap: wrap; gap: 0.25rem;"></div>
       </div>
 
       <div class="profile-section" id="resumeSection" style="display: none;">
         <h4>Candidate Document</h4>
-        <a id="viewResumeBtn" href="#" target="_blank" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.88rem;">
-          Open &amp; Review Full Resume PDF
+        <a id="viewResumeBtn" href="#" target="_blank" class="btn btn-outline btn-sm">
+          Open Full Resume PDF
         </a>
       </div>
 
-      <div class="profile-section" id="scheduleSection">
-        <h4>Schedule Interview</h4>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Select the interview date &amp; time for this candidate:</p>
-        <input type="datetime-local" id="interviewDateInput" class="interview-input" />
-        <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
-          <button class="btn" style="flex: 1;" onclick="scheduleInterview()">Confirm Interview</button>
-          <button class="btn btn-danger" style="flex: 1;" onclick="rejectApplication()">Reject Candidate</button>
+      <div class="profile-section">
+        <h4>Update Hiring Status</h4>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label for="hrStatusSelect">Hiring Stage</label>
+          <select id="hrStatusSelect" class="control-input">
+            <option value="Applied">Applied</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Shortlisted">Shortlisted</option>
+            <option value="Interview Scheduled">Interview Scheduled</option>
+            <option value="Selected">Selected</option>
+            <option value="Hired">Hired</option>
+            <option value="Rejected">Rejected</option>
+          </select>
         </div>
+
+        <div class="form-group" id="interviewDateGroup" style="margin-bottom:0.75rem;">
+          <label for="interviewDateInput">Interview Date &amp; Time <span style="color:var(--text-muted); font-weight:400;">(for Interview Scheduled)</span></label>
+          <input type="datetime-local" id="interviewDateInput" class="interview-input" style="margin-top:0;" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="hrNotesInput">HR Notes <span style="color:var(--text-muted); font-weight:400;">(optional audit note)</span></label>
+          <input type="text" id="hrNotesInput" class="control-input" placeholder="e.g. Strong system design round, offer extended">
+        </div>
+
+        <button type="button" id="saveHiringStatusBtn" class="btn" style="width:100%;" onclick="saveHiringStatusUpdate()">
+          Save Hiring Status
+        </button>
       </div>
 
-      <!-- Post Interview Result Section -->
-      <div class="profile-section" id="postInterviewSection" style="display: none;">
-        <h4>Interview Completed Decision</h4>
-        <p id="interviewInfoLine" style="font-size: 0.88rem; color: var(--pastel-sky); margin-bottom: 0.75rem;"></p>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Update the hiring outcome:</p>
-        <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
-          <button class="btn" style="flex: 1;" onclick="updateApplicationStatus(currentAppId, 'Hired')">
-            Mark as Hired
-          </button>
-          <button class="btn btn-danger" style="flex: 1;" onclick="updateApplicationStatus(currentAppId, 'Not Selected')">
-            Not Selected
-          </button>
+      <div class="profile-section">
+        <h4>Status Audit History</h4>
+        <div id="modalStatusHistory" style="font-size:0.82rem; color:var(--text-secondary);">
+          No status updates recorded yet.
         </div>
-      </div>
-
-      <div class="profile-section" id="alreadyDecidedSection" style="display: none;">
-        <p style="text-align: center; color: var(--text-secondary);">This application has reached a final decision status.</p>
       </div>
     </div>
   </div>
 
-  <footer>
-    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
-  </footer>
-
-  <script src="js/liquid-ui.js"></script>
+  <script src="js/ui-shell.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/admin.js"></script>
 </body>

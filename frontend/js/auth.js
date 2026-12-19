@@ -1,7 +1,7 @@
 window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ? 'http://localhost:5000' : '');
 const API_URL = `${window.API_ORIGIN}/api/auth`;
 
-// Utility to show messages
+// Utility to show inline alert messages
 const showMessage = (msgId, text, type) => {
   const msgEl = document.getElementById(msgId);
   if (msgEl) {
@@ -10,33 +10,44 @@ const showMessage = (msgId, text, type) => {
     msgEl.style.display = 'block';
     setTimeout(() => {
       msgEl.style.display = 'none';
-    }, 3000);
+    }, 4000);
   }
 };
 
-// Handle Registration
+// Handle Registration (always creates normal candidate account -> User Dashboard)
 const registerForm = document.getElementById('registerForm');
 if (registerForm) {
   registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
+    const preferredRoleEl = document.getElementById('preferredRole');
+    const locationEl = document.getElementById('location');
 
     if (password !== confirmPassword) {
-      showMessage('registerMsg', 'Passwords do not match', 'error');
+      showMessage('registerMsg', 'Passwords do not match.', 'error');
       return;
+    }
+
+    const payload = { name, email, password };
+    if (preferredRoleEl && preferredRoleEl.value.trim()) payload.preferredRole = preferredRoleEl.value.trim();
+    if (locationEl && locationEl.value.trim()) payload.location = locationEl.value.trim();
+
+    const submitBtn = registerForm.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
     }
 
     try {
       const res = await fetch(`${API_URL}/register`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name, email, password }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json();
@@ -44,36 +55,42 @@ if (registerForm) {
       if (res.ok) {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data));
-        if (data.role === 'admin') {
-          window.location.href = 'admin-dashboard.html';
-        } else {
-          window.location.href = 'dashboard.html';
-        }
+        window.location.href = data.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
       } else {
         showMessage('registerMsg', data.message || 'Registration failed', 'error');
       }
     } catch (error) {
-      showMessage('registerMsg', 'Server error. Try again.', 'error');
+      showMessage('registerMsg', 'Server error. Please try again.', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
     }
   });
 }
 
-// Handle Login
+// Handle Login (routes HR/Admin -> admin-dashboard.html, Normal User -> dashboard.html)
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    const email = document.getElementById('email').value;
+
+    const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
+
+    const submitBtn = loginForm.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+    }
 
     try {
       const res = await fetch(`${API_URL}/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
       });
 
       const data = await res.json();
@@ -81,62 +98,133 @@ if (loginForm) {
       if (res.ok) {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data));
-        if (data.role === 'admin') {
-          window.location.href = 'admin-dashboard.html';
-        } else {
-          window.location.href = 'dashboard.html';
-        }
+        window.location.href = data.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
       } else {
-        showMessage('loginMsg', data.message || 'Login failed', 'error');
+        showMessage('loginMsg', data.message || 'Invalid email or password', 'error');
       }
     } catch (error) {
-      showMessage('loginMsg', 'Server error. Try again.', 'error');
+      showMessage('loginMsg', 'Server error. Please try again.', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
     }
   });
 }
 
-// Check Auth & Load Dashboard Profile
+// Password visibility toggles on auth forms
+const initPasswordToggles = () => {
+  document.querySelectorAll('.password-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+  });
+};
+
+// Strict Role-Based Access Control & Navigation Sync
 const checkAuth = async () => {
   const token = localStorage.getItem('token');
+  const candidateOnlyPages = [
+    'dashboard.html',
+    'upload-resume.html',
+    'job-recommendations.html',
+    'resume-analysis.html',
+    'skills.html',
+    'profile.html'
+  ];
+  const adminOnlyPages = ['admin-dashboard.html'];
+
+  const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+
   if (!token) {
-    const path = window.location.pathname;
-    if (path.includes('dashboard.html') || path.includes('upload-resume.html') || path.includes('job-recommendations.html') || path.includes('resume-analysis.html')) {
+    if (candidateOnlyPages.includes(currentFile) || adminOnlyPages.includes(currentFile)) {
       window.location.href = 'login.html';
     }
     return;
   }
 
-  // Update UI for logged in user
-  const user = JSON.parse(localStorage.getItem('user'));
-  
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem('user'));
+  } catch {
+    user = null;
+  }
+
+  // Verify live role from backend if token exists so stale localStorage cannot misroute users
+  try {
+    const profileRes = await fetch(`${API_URL}/profile`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (profileRes.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (candidateOnlyPages.includes(currentFile) || adminOnlyPages.includes(currentFile)) {
+        window.location.href = 'login.html';
+      }
+      return;
+    }
+    if (profileRes.ok) {
+      const freshUser = await profileRes.json();
+      user = { ...(user || {}), ...freshUser };
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+  } catch {
+    // Keep cached user if offline/transient network error
+  }
+
+  const isAdmin = user && user.role === 'admin';
+
+  // Enforce strict role separation on protected routes
+  if (isAdmin && candidateOnlyPages.includes(currentFile)) {
+    window.location.replace('admin-dashboard.html');
+    return;
+  }
+  if (!isAdmin && adminOnlyPages.includes(currentFile)) {
+    window.location.replace('dashboard.html');
+    return;
+  }
+
+  // Update Landing Page navbar if present
+  const loginLink = document.getElementById('loginLink');
+  const registerLink = document.getElementById('registerLink');
+  const dashboardLink = document.getElementById('dashboardLink');
+  const adminLink = document.getElementById('adminLink');
+  const logoutLink = document.getElementById('logoutLink');
+
+  if (loginLink && registerLink) {
+    loginLink.style.display = 'none';
+    registerLink.style.display = 'none';
+    if (isAdmin) {
+      if (adminLink) adminLink.style.display = 'inline-flex';
+      if (dashboardLink) dashboardLink.style.display = 'none';
+    } else {
+      if (dashboardLink) dashboardLink.style.display = 'inline-flex';
+      if (adminLink) adminLink.style.display = 'none';
+    }
+    if (logoutLink) {
+      logoutLink.style.display = 'inline-flex';
+      logoutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+      });
+    }
+  }
+
   const userNameEl = document.getElementById('userNameDisplay');
   if (userNameEl && user) {
     userNameEl.textContent = user.name;
   }
-
-  const authLinks = document.getElementById('authLinks');
-  if (authLinks) {
-    if (user && user.role === 'admin') {
-      authLinks.innerHTML = `
-        <a href="admin-dashboard.html">Admin Panel</a>
-        <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
-      `;
-    } else {
-      authLinks.innerHTML = `
-        <a href="dashboard.html">Dashboard</a>
-        <a href="jobs.html">Find Jobs</a>
-        <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
-      `;
-    }
-
-    document.getElementById('logoutBtn').addEventListener('click', (e) => {
-      e.preventDefault();
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = 'login.html';
-    });
-  }
 };
 
-// Run check on load
-document.addEventListener('DOMContentLoaded', checkAuth);
+document.addEventListener('DOMContentLoaded', () => {
+  initPasswordToggles();
+  checkAuth();
+});

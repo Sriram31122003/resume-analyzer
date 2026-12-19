@@ -3,113 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upload Resume – CareerBoost</title>
+  <title>Upload Resume — CareerBoost</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    .upload-container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
-    }
-    .file-preview {
-      display: none;
-      align-items: center;
-      gap: 1rem;
-      padding: 1rem 1.25rem;
-      background: linear-gradient(135deg, rgba(127, 245, 212, 0.14), rgba(140, 224, 255, 0.08));
-      border: 1px solid rgba(127, 245, 212, 0.38);
-      backdrop-filter: blur(18px);
-      border-radius: var(--radius-md);
-      margin-top: 1.25rem;
-      font-size: 0.92rem;
-      color: var(--pastel-mint);
-      box-shadow: var(--shadow-subtle);
-    }
-    .file-preview.show {
-      display: flex;
-    }
-  </style>
 </head>
-<body>
-  <header>
-    <a href="dashboard.html" class="logo">
-      <span class="logo-dot"></span>
-      CareerBoost
-    </a>
-    <nav class="nav-links" id="authLinks"></nav>
-  </header>
+<body class="has-sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main class="dashboard-container">
-    <div class="upload-container">
-      <div style="margin-bottom: 2rem; text-align: center;">
-        <div class="auth-emblem" style="margin-bottom: 1rem;">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-            <path d="M14 2H7C5.9 2 5 2.9 5 4V20C5 21.1 5.9 22 7 22H17C18.1 22 19 21.1 19 20V7L14 2Z" stroke="#7ff5d4" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M12 16V10M9.5 12.5L12 10L14.5 12.5" stroke="#8ce0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+  <div class="app-shell" id="appShell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1>Resume Analyzer Upload</h1>
+            <p>Upload your PDF resume to extract technical skills and score compatibility across live openings.</p>
+          </div>
+          <a href="resume-analysis.html" class="btn btn-outline">View current analysis</a>
         </div>
-        <h1 style="font-size: 2.15rem; margin-bottom: 0.5rem;">Upload Your Resume</h1>
-        <p style="color: var(--text-secondary);">We will parse your technical skills and match you with compatible engineering roles across India. PDF format only.</p>
-      </div>
 
-      <div id="uploadMsg" class="message"></div>
+        <div class="upload-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Upload PDF Resume</div>
+                <div class="card-subtitle">Text-based PDF · Max 5 MB</div>
+              </div>
+            </div>
 
-      <label for="resumeFile" class="upload-zone" id="dropZone">
-        <span class="icon">
-          <svg width="64" height="64" viewBox="0 0 72 72" fill="none">
-            <circle cx="36" cy="36" r="32" stroke="rgba(127,245,212,0.28)" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <circle cx="36" cy="36" r="24" fill="rgba(127,245,212,0.10)" stroke="rgba(140,224,255,0.45)" stroke-width="1.5"/>
-            <path d="M36 46V27M29 34L36 27L43 34" stroke="#7ff5d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M26 48H46" stroke="#cbb8ff" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <h3 style="font-size: 1.18rem; margin-bottom: 0.35rem; color: var(--text-bright);">Drop your PDF resume here</h3>
-        <p style="color: var(--text-secondary); font-size: 0.88rem;">or click anywhere to browse your files</p>
-        <input type="file" id="resumeFile" accept=".pdf" style="display: none;" onchange="showFileInfo(this)">
-      </label>
+            <div id="uploadMsg" class="message"></div>
 
-      <div class="file-preview" id="fileInfo">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
-          <path d="M14 2H7C5.9 2 5 2.9 5 4V20C5 21.1 5.9 22 7 22H17C18.1 22 19 21.1 19 20V7L14 2Z" stroke="#7ff5d4" stroke-width="1.8"/>
-          <path d="M9 14L11 16L15 12" stroke="#8ce0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-          <strong id="fileName" style="color: var(--text-bright); display: block;">No file selected</strong>
-          <span style="font-size: 0.78rem; color: var(--pastel-mint);">Ready for AI skill extraction</span>
+            <label for="resumeFile" class="upload-zone" id="dropZone">
+              <div class="upload-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <h3 style="font-size: 1rem; margin-bottom: 0.3rem;">Drag and drop your PDF here</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">or click to browse files from your device</p>
+              <input type="file" id="resumeFile" accept=".pdf,application/pdf" style="display: none;" onchange="showFileInfo(this)">
+            </label>
+
+            <div class="file-preview" id="fileInfo">
+              <div class="stat-icon indigo" style="width:36px; height:36px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <div id="fileName" style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">No file selected</div>
+                <div id="fileMeta" style="font-size:0.78rem; color:var(--text-muted);">Ready for analysis</div>
+              </div>
+              <span class="badge admin">PDF</span>
+            </div>
+
+            <button id="uploadBtn" class="btn btn-lg" style="width: 100%; margin-top: 1.25rem;">
+              Analyze Resume &amp; Update Matches
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Current Resume Record</div>
+                <div class="card-subtitle">Synced with your account</div>
+              </div>
+            </div>
+            <div id="currentResumePanel">
+              <p style="font-size:0.875rem; color:var(--text-muted);">Checking existing resume...</p>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
 
-      <button id="uploadBtn" class="btn btn-lg" style="width: 100%; margin-top: 1.5rem;">
-        Analyze Resume &amp; Find Matches →
-      </button>
-
-      <div style="margin-top: 1.5rem; text-align: center;">
-        <a href="dashboard.html" style="color: var(--text-secondary); font-size: 0.85rem;">← Back to Dashboard</a>
-      </div>
+      <footer class="app-footer">
+        <span>&copy; 2026 CareerBoost</span>
+        <span>Resume Intelligence &amp; Job Matching Platform</span>
+      </footer>
     </div>
-  </main>
-
-  <footer>
-    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
-  </footer>
+  </div>
 
   <script>
     function showFileInfo(input) {
       const info = document.getElementById('fileInfo');
       const nameEl = document.getElementById('fileName');
+      const metaEl = document.getElementById('fileMeta');
       if (input.files && input.files[0]) {
-        nameEl.textContent = input.files[0].name;
+        const file = input.files[0];
+        nameEl.textContent = file.name;
+        const sizeText = window.formatBytes ? window.formatBytes(file.size) : `${Math.round(file.size / 1024)} KB`;
+        metaEl.textContent = `${sizeText} · ${file.type || 'application/pdf'} · Ready to analyze`;
         info.classList.add('show');
       }
     }
 
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('resumeFile');
-
-    dropZone.addEventListener('click', () => {
-      fileInput.click();
-    });
 
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -128,11 +115,16 @@
         fileInput.files = files;
         showFileInfo(fileInput);
       } else {
-        alert('Please drop a valid PDF file.');
+        const msgEl = document.getElementById('uploadMsg');
+        if (msgEl) {
+          msgEl.className = 'message error';
+          msgEl.textContent = 'Please drop a valid PDF file.';
+          msgEl.style.display = 'block';
+        }
       }
     });
   </script>
-  <script src="js/liquid-ui.js"></script>
+  <script src="js/ui-shell.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/resume_v3.js"></script>
 </body>

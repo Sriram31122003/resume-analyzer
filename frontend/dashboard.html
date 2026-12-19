@@ -3,84 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Candidate Dashboard – CareerBoost</title>
+  <title>Dashboard — CareerBoost</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-  <header>
-    <a href="dashboard.html" class="logo">
-      <span class="logo-dot"></span>
-      CareerBoost
-    </a>
-    <nav class="nav-links" id="authLinks"></nav>
-  </header>
+<body class="has-sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main class="dashboard-container">
-    <div class="dashboard-header">
-      <div class="dashboard-header-copy">
-        <h1>Welcome back, <span id="userNameDisplay" class="text-mint">there</span>!</h1>
-        <p>Here is your career matching overview and active application updates.</p>
-      </div>
-      <div class="header-graphic-badge">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="15" stroke="rgba(127,245,212,0.35)" stroke-width="1.5"/>
-          <circle cx="18" cy="18" r="9" stroke="rgba(140,224,255,0.55)" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <circle cx="18" cy="18" r="3.5" fill="#7ff5d4"/>
-        </svg>
-        <div>
-          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">AI Telemetry</div>
-          <div style="font-size: 0.88rem; color: var(--pastel-mint); font-weight: 700;">Live Match Sync</div>
+  <div class="app-shell" id="appShell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1>Welcome back, <span id="userNameDisplay">Candidate</span></h1>
+            <p>Track your ATS score, domain skill coverage, job compatibility, and live application tracker.</p>
+          </div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" id="downloadPdfReportBtn" class="btn btn-outline">Download PDF Report</button>
+            <a href="upload-resume.html" class="btn btn-outline">Upload PDF</a>
+            <a href="job-recommendations.html" class="btn">Explore Matches</a>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- 4 Main Pastel Stat Cards -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <h3>Profile Completion</h3>
-        <div class="value" id="profileCompletion">25%</div>
-        <a href="upload-resume.html" id="profileLink">Complete Profile →</a>
-      </div>
-      <div class="stat-card">
-        <h3>Resume Status</h3>
-        <div class="value" style="font-size: 1.5rem;" id="resumeStatus">Not Uploaded</div>
-        <a href="upload-resume.html" id="resumeStatusLink">Upload Resume →</a>
-      </div>
-      <div class="stat-card">
-        <h3>Skills Detected</h3>
-        <div class="value" id="totalSkills">0</div>
-        <a href="upload-resume.html">Manage Skills →</a>
-      </div>
-      <div class="stat-card">
-        <h3>Average Compatibility</h3>
-        <div class="value" id="avgMatch">N/A</div>
-        <a href="job-recommendations.html">View Matches →</a>
-      </div>
-    </div>
+        <!-- Hired Status Notification Banner (shown dynamically when HR marks candidate Hired) -->
+        <div id="hiredNotificationBanner" class="hired-banner" style="display: none;"></div>
 
-    <!-- My Applications Section -->
-    <div style="margin-top: 3rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
-        <div>
-          <h2>My Applications</h2>
-          <p style="color: var(--text-secondary); font-size: 0.9rem;">Track live progress and scheduled interview alerts.</p>
+        <!-- 4 Real KPI Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <h3>ATS Resume Score</h3>
+              <span class="stat-icon indigo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+            </div>
+            <div class="value" id="profileCompletion">—</div>
+            <a href="resume-analysis.html" id="profileLink">Upload resume to score →</a>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <h3>Resume Status</h3>
+              <span class="stat-icon emerald">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+            </div>
+            <div class="value" style="font-size: 1.35rem;" id="resumeStatus">Not Uploaded</div>
+            <a href="upload-resume.html" id="resumeStatusLink">Upload PDF →</a>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <h3>Skills Detected</h3>
+              <span class="stat-icon sky">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+            </div>
+            <div class="value" id="totalSkills">0</div>
+            <a href="skills.html">Inspect skills matrix →</a>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <h3>Avg. Job Match</h3>
+              <span class="stat-icon amber">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              </span>
+            </div>
+            <div class="value" id="avgMatch">N/A</div>
+            <a href="job-recommendations.html" id="eligibleMeta">View matches →</a>
+          </div>
         </div>
-        <a href="jobs.html" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.48rem 1.15rem;">
-          Find More Jobs →
-        </a>
-      </div>
-      <div id="myApplicationsContainer">
-        <p style="color: var(--text-secondary); padding: 1.5rem 0;">Loading your applications...</p>
-      </div>
+
+        <!-- Visualizations Row -->
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">ATS Readiness &amp; Domain Coverage</div>
+                <div class="card-subtitle">Calculated from keywords, skills, experience, education &amp; format</div>
+              </div>
+              <a href="resume-analysis.html" class="btn btn-ghost btn-sm">Full ATS report</a>
+            </div>
+            <div class="score-overview">
+              <div class="score-ring-wrap">
+                <svg viewBox="0 0 112 112">
+                  <circle cx="56" cy="56" r="46" fill="none" stroke="#e2e8f0" stroke-width="8"></circle>
+                  <circle id="scoreRingCircle" cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03"></circle>
+                </svg>
+                <div class="score-ring-center">
+                  <span class="score-ring-value" id="resumeScoreVal">0</span>
+                  <span class="score-ring-label">ATS</span>
+                </div>
+              </div>
+              <div style="flex:1; min-width:220px;" id="categoryBarsContainer">
+                <p style="font-size:0.875rem; color:var(--text-muted);">Loading skill coverage...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Top Compatible Roles</div>
+                <div class="card-subtitle">Highest-scoring live matches</div>
+              </div>
+              <a href="job-recommendations.html" class="btn btn-ghost btn-sm">All matches</a>
+            </div>
+            <div id="topMatchesContainer">
+              <p style="font-size:0.875rem; color:var(--text-muted);">Loading matched roles...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Application Progress Tracker -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Application Tracker</div>
+              <div class="card-subtitle">Live hiring stages, interview dates, and offer status (<span id="applicationsCount">0</span> total)</div>
+            </div>
+            <a href="jobs.html" class="btn btn-outline btn-sm">Browse all jobs</a>
+          </div>
+          <div id="myApplicationsContainer">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Loading your applications...</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 CareerBoost</span>
+        <span>Resume Intelligence &amp; Job Matching Platform</span>
+      </footer>
     </div>
-  </main>
+  </div>
 
-  <footer>
-    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
-  </footer>
-
-  <script src="js/liquid-ui.js"></script>
+  <script src="js/ui-shell.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/resume_v3.js"></script>
 </body>

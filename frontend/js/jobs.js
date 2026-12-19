@@ -2,35 +2,79 @@ window.API_ORIGIN = window.API_ORIGIN || (window.location.protocol === 'file:' ?
 const JOBS_API_URL = `${window.API_ORIGIN}/api/jobs`;
 const MATCHES_API_URL = `${window.API_ORIGIN}/api/matches`;
 
+let allLoadedJobs = [];
+
+const renderJobsGrid = (jobs) => {
+  const container = document.getElementById('jobsContainer');
+  const countBadge = document.getElementById('jobsCountBadge');
+  if (countBadge) countBadge.textContent = `${jobs.length} role${jobs.length === 1 ? '' : 's'}`;
+  if (!container) return;
+
+  if (jobs.length === 0) {
+    container.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; padding:2.5rem 1rem;"><p>No matching job postings found.</p></div>';
+    return;
+  }
+
+  container.innerHTML = jobs.map((job) => `
+    <div class="job-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+        <a href="job-details.html?id=${job._id}" class="job-title">${job.title}</a>
+      </div>
+      <div class="job-meta">
+        <span>${job.company}</span>
+        <span>${job.location}</span>
+        <span style="background:var(--success-soft); color:var(--success); border:1px solid var(--success-border);">${job.salaryRange || 'Competitive'}</span>
+      </div>
+      ${job.experienceLevel ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.85rem;">${job.experienceLevel}</div>` : ''}
+      <div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-hairline); display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.15rem;">
+          ${(job.requiredSkills || []).slice(0, 3).map((skill) => `<span class="skill-badge">${skill}</span>`).join('')}
+          ${(job.requiredSkills || []).length > 3 ? `<span class="skill-badge">+${job.requiredSkills.length - 3}</span>` : ''}
+        </div>
+        <a href="job-details.html?id=${job._id}" style="font-size:0.8125rem; font-weight:600; white-space:nowrap;">Details →</a>
+      </div>
+    </div>
+  `).join('');
+};
+
+const applyJobFilters = () => {
+  const searchVal = (document.getElementById('jobSearchInput')?.value || '').trim().toLowerCase();
+  const locVal = document.getElementById('jobLocationFilter')?.value || '';
+
+  const filtered = allLoadedJobs.filter((job) => {
+    const matchesLoc = !locVal || job.location === locVal;
+    const matchesText = !searchVal ||
+      job.title.toLowerCase().includes(searchVal) ||
+      job.company.toLowerCase().includes(searchVal) ||
+      (job.requiredSkills || []).some((s) => s.toLowerCase().includes(searchVal));
+    return matchesLoc && matchesText;
+  });
+
+  renderJobsGrid(filtered);
+};
+
 // Load All Jobs (Browse)
 const loadAllJobs = async () => {
   try {
     const res = await fetch(JOBS_API_URL);
     const jobs = await res.json();
-    
-    const container = document.getElementById('jobsContainer');
-    if (!container) return;
+    allLoadedJobs = Array.isArray(jobs) ? jobs : [];
 
-    if (jobs.length === 0) {
-      container.innerHTML = '<p style="color: var(--text-secondary); padding: 1.5rem 0;">No active job postings right now. Check back soon!</p>';
-      return;
+    // Populate real location options
+    const locSelect = document.getElementById('jobLocationFilter');
+    if (locSelect) {
+      const locations = Array.from(new Set(allLoadedJobs.map((j) => j.location).filter(Boolean))).sort();
+      locSelect.innerHTML = `<option value="">All locations</option>` +
+        locations.map((loc) => `<option value="${loc}">${loc}</option>`).join('');
+      locSelect.addEventListener('change', applyJobFilters);
     }
 
-    container.innerHTML = jobs.map(job => `
-      <div class="job-card">
-        <a href="job-details.html?id=${job._id}" class="job-title">${job.title}</a>
-        <div class="job-meta">
-          <span>🏢 ${job.company}</span>
-          <span>📍 ${job.location}</span>
-          <span style="color: var(--pastel-butter);">💰 ${job.salaryRange || 'Competitive'}</span>
-        </div>
-        <div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 0.25rem;">
-          ${job.requiredSkills.slice(0, 4).map(skill => `<span class="skill-badge">${skill}</span>`).join('')}
-          ${job.requiredSkills.length > 4 ? `<span class="skill-badge" style="background: rgba(255,255,255,0.06); border-color: var(--border-subtle); color: var(--text-secondary);">+${job.requiredSkills.length - 4} more</span>` : ''}
-        </div>
-      </div>
-    `).join('');
+    const searchInput = document.getElementById('jobSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', applyJobFilters);
+    }
 
+    renderJobsGrid(allLoadedJobs);
   } catch (error) {
     const container = document.getElementById('jobsContainer');
     if (container) container.innerHTML = '<p class="message error">Failed to load jobs from server.</p>';
@@ -51,45 +95,58 @@ const loadJobDetails = async (id) => {
       return;
     }
 
-    // Check match percentage if logged in
     let matchSection = '';
     let isEligible = true;
     let eligibilityMessage = '';
 
     if (token) {
       try {
+        let matchData = null;
         const matchRes = await fetch(`${MATCHES_API_URL}/${id}`, { headers });
         if (matchRes.ok) {
-          const matchData = await matchRes.json();
+          matchData = await matchRes.json();
+        } else if (matchRes.status === 404) {
+          // Compute & upsert match records via existing recommendations endpoint if missing for this job
+          const recRes = await fetch(`${MATCHES_API_URL}/recommendations`, { headers });
+          if (recRes.ok) {
+            const recs = await recRes.json();
+            matchData = recs.find((r) => r.job && r.job._id === id) || null;
+          }
+        }
+
+        if (matchData) {
           const matchClass = matchData.matchPercentage >= 80 ? 'match-high' : (matchData.matchPercentage >= 50 ? 'match-med' : 'match-low');
-          
+
           if (matchData.matchPercentage < 20) {
             isEligible = false;
-            eligibilityMessage = '<p style="color: var(--pastel-rose); font-size: 0.9rem; margin-bottom: 1.25rem; font-weight: 600;">⚠️ You are not eligible to apply. A minimum 20% match is required for this role.</p>';
+            eligibilityMessage = '<p style="color: var(--danger); font-size: 0.875rem; margin-bottom: 1rem; font-weight: 600;">Minimum 20% skill match is required to apply for this position.</p>';
           }
-          
+
           matchSection = `
-            <div class="card card-lav" style="margin-bottom: 1.75rem; background: var(--bg-surface-elev);">
+            <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-hover);">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-                <h3 style="font-size: 1rem; color: var(--text-bright);">Your Role Compatibility</h3>
-                <div class="match-indicator ${matchClass}">Match Score: ${matchData.matchPercentage}%</div>
-              </div>
-              
-              <div style="margin-bottom: 0.85rem;">
-                <p style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 0.4rem;">Matched Skills (You Have):</p>
                 <div>
-                  ${matchData.matchedSkills.length > 0 
-                    ? matchData.matchedSkills.map(s => `<span class="skill-badge skill-matched">✓ ${s}</span>`).join('') 
-                    : '<span style="font-size:0.85rem; color: var(--pastel-rose);">None detected in your resume</span>'}
+                  <h3 style="font-size: 0.95rem;">Role Compatibility</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted);">Calculated against your uploaded resume</p>
+                </div>
+                <div class="match-indicator ${matchClass}">${matchData.matchPercentage}% match</div>
+              </div>
+
+              <div style="margin-bottom: 0.85rem;">
+                <div class="kv-label" style="margin-bottom: 0.35rem;">Matched Skills</div>
+                <div>
+                  ${(matchData.matchedSkills || []).length > 0
+              ? matchData.matchedSkills.map((s) => `<span class="skill-badge skill-matched">✓ ${s}</span>`).join('')
+              : '<span style="font-size:0.85rem; color: var(--danger);">None detected in your resume</span>'}
                 </div>
               </div>
 
               <div>
-                <p style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 0.4rem;">Missing Required Skills:</p>
+                <div class="kv-label" style="margin-bottom: 0.35rem;">Missing Required Skills</div>
                 <div>
-                  ${matchData.missingSkills.length > 0 
-                    ? matchData.missingSkills.map(s => `<span class="skill-badge skill-missing">✕ ${s}</span>`).join('') 
-                    : '<span style="font-size:0.85rem; color: var(--status-success);">🎉 You possess all required skills!</span>'}
+                  ${(matchData.missingSkills || []).length > 0
+              ? matchData.missingSkills.map((s) => `<span class="skill-badge skill-missing">✕ ${s}</span>`).join('')
+              : '<span style="font-size:0.85rem; color: var(--success); font-weight:500;">You possess all required skills for this role.</span>'}
                 </div>
               </div>
             </div>
@@ -100,54 +157,52 @@ const loadJobDetails = async (id) => {
       }
     } else {
       matchSection = `
-        <div class="card" style="margin-bottom: 1.75rem; background: var(--bg-surface-elev); border-left: 3px solid var(--pastel-sky);">
-          <h3 style="font-size: 0.95rem; margin-bottom: 0.35rem;">Skill Compatibility Check</h3>
-          <p style="color: var(--text-secondary); font-size: 0.9rem;">
-            Please <a href="login.html" style="color: var(--pastel-mint); font-weight: 600;">Sign in</a> and upload your resume to see your compatibility percentage for this role.
+        <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-hover);">
+          <h3 style="font-size: 0.95rem; margin-bottom: 0.3rem;">Check your compatibility</h3>
+          <p style="font-size: 0.875rem;">
+            <a href="login.html" style="font-weight: 600;">Sign in</a> and upload your PDF resume to view your match score and apply.
           </p>
         </div>
       `;
     }
 
     const html = `
-      <div class="card" style="max-width: 860px; margin: 0 auto; padding: 2.5rem;">
-        <h1 style="font-size: 2.1rem; margin-bottom: 0.75rem; color: var(--text-bright);">${job.title}</h1>
-        
-        <div class="job-meta" style="font-size: 0.95rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1.25rem; margin-bottom: 1.75rem;">
-          <span>🏢 <strong>${job.company}</strong></span>
-          <span>📍 ${job.location}</span>
-          <span style="color: var(--pastel-butter);">💰 ${job.salaryRange || 'Not specified'}</span>
-          <span>🎓 ${job.experienceLevel || 'All Levels'}</span>
+      <div class="card" style="max-width: 860px; margin: 0 auto; padding: 2rem;">
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.75rem;">${job.title}</h1>
+
+        <div class="job-meta" style="font-size: 0.875rem; border-bottom: 1px solid var(--border-hairline); padding-bottom: 1.15rem; margin-bottom: 1.5rem;">
+          <span><strong>${job.company}</strong></span>
+          <span>${job.location}</span>
+          <span style="background:var(--success-soft); color:var(--success); border:1px solid var(--success-border);">${job.salaryRange || 'Not specified'}</span>
+          <span>${job.experienceLevel || 'All Levels'}</span>
         </div>
 
         ${matchSection}
 
-        <div style="margin-bottom: 1.75rem;">
-          <h3 style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 0.75rem;">Job Description</h3>
-          <p style="line-height: 1.75; color: var(--text-primary); white-space: pre-wrap; font-size: 0.95rem;">${job.description}</p>
+        <div style="margin-bottom: 1.5rem;">
+          <div class="kv-label" style="margin-bottom: 0.5rem;">Job Description</div>
+          <p style="line-height: 1.7; color: var(--text-secondary); white-space: pre-wrap; font-size: 0.9375rem;">${job.description}</p>
         </div>
 
-        <div style="margin-bottom: 2.25rem;">
-          <h3 style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 0.75rem;">Required Skills</h3>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
-            ${job.requiredSkills.map(skill => `<span class="skill-badge">${skill}</span>`).join('')}
+        <div style="margin-bottom: 1.75rem;">
+          <div class="kv-label" style="margin-bottom: 0.5rem;">Required Skills</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+            ${(job.requiredSkills || []).map((skill) => `<span class="skill-badge">${skill}</span>`).join('')}
           </div>
         </div>
-        
-        <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+
+        <div style="padding-top: 1.25rem; border-top: 1px solid var(--border-hairline); display:flex; flex-direction:column; align-items:flex-start;">
           ${eligibilityMessage}
-          <button class="btn btn-lg" 
-                  style="width: 100%; max-width: 320px; ${!isEligible ? 'opacity: 0.45; cursor: not-allowed; background: #283142; color: #64748b; box-shadow: none; transform: none;' : ''}" 
-                  ${!isEligible ? 'disabled' : ''} 
+          <button class="btn btn-lg"
+                  ${!isEligible ? 'disabled' : ''}
                   onclick="applyForJob(this, '${job._id}')">
-            ${isEligible ? 'Apply For This Position →' : 'Match Under 20% (Ineligible)'}
+            ${isEligible ? 'Apply for this position' : 'Match under 20% (Ineligible)'}
           </button>
         </div>
       </div>
     `;
 
     document.getElementById('jobDetailContainer').innerHTML = html;
-
   } catch (error) {
     document.getElementById('jobDetailContainer').innerHTML = '<p class="message error">Failed to load job details.</p>';
   }
@@ -157,37 +212,30 @@ const loadJobDetails = async (id) => {
 window.applyForJob = async (btn, jobId) => {
   const token = localStorage.getItem('token');
   if (!token) {
-    alert('Please log in to apply for this job.');
     window.location.href = 'login.html';
     return;
   }
-  
-  btn.textContent = 'Submitting Application...';
+
+  btn.textContent = 'Submitting application...';
   btn.disabled = true;
-  
+
   try {
     const res = await fetch(`${window.API_ORIGIN}/api/applications/${jobId}`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+      headers: { 'Authorization': `Bearer ${token}` }
     });
 
     const data = await res.json();
 
     if (res.ok) {
-      btn.textContent = '✓ Application Submitted Successfully';
-      btn.style.backgroundColor = 'var(--status-success)';
-      btn.style.color = '#0b0e14';
+      btn.textContent = 'Application submitted';
+      btn.className = 'btn btn-lg btn-success';
     } else {
-      btn.textContent = data.message || 'Already Applied';
-      btn.style.backgroundColor = 'rgba(229, 115, 115, 0.2)';
-      btn.style.color = 'var(--pastel-rose)';
-      btn.style.borderColor = 'var(--pastel-rose)';
+      btn.textContent = data.message || 'Already applied';
+      btn.className = 'btn btn-lg btn-danger';
     }
   } catch (error) {
-    btn.textContent = 'Error Submitting';
-    btn.style.backgroundColor = 'rgba(229, 115, 115, 0.2)';
-    btn.style.color = 'var(--pastel-rose)';
+    btn.textContent = 'Error submitting';
+    btn.className = 'btn btn-lg btn-danger';
   }
 };

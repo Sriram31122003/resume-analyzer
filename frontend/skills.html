@@ -3,64 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Skills Intelligence – CareerBoost</title>
+  <title>Skills Matrix — CareerBoost</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-  <header>
-    <a href="index.html" class="logo">
-      <span class="logo-dot"></span>
-      CareerBoost
-    </a>
-    <nav class="nav-links" id="authLinks">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="#" id="logoutBtn" class="btn btn-outline">Logout</a>
-    </nav>
-  </header>
+<body class="has-sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main class="dashboard-container">
-    <div class="dashboard-header">
-      <div class="dashboard-header-copy">
-        <h1>My Skills Intelligence</h1>
-        <p>A comprehensive overview of your indexed technical capabilities and match strengths.</p>
-      </div>
-      <div class="header-graphic-badge">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <circle cx="16" cy="8" r="3" fill="#7ff5d4"/>
-          <circle cx="7" cy="23" r="3" fill="#8ce0ff"/>
-          <circle cx="25" cy="23" r="3" fill="#cbb8ff"/>
-          <path d="M14.5 10.5L8.5 20.5M17.5 10.5L23.5 20.5M10 23H22" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/>
-        </svg>
-        <div>
-          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">Skill Matrix</div>
-          <div style="font-size: 0.88rem; color: var(--pastel-mint); font-weight: 700;">Neural Index</div>
+  <div class="app-shell" id="appShell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1>Skills Intelligence Matrix</h1>
+            <p>Technical capabilities extracted from your resume, grouped by domain.</p>
+          </div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a href="upload-resume.html" class="btn btn-outline">Update Resume</a>
+            <a href="job-recommendations.html" class="btn">Check Matching Roles</a>
+          </div>
         </div>
-      </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Verified Skills</div>
+              <div class="card-subtitle">Automatically extracted from your latest PDF upload</div>
+            </div>
+          </div>
+          <div id="skillsContainer" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">No skills indexed yet. Upload your resume first.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Category Breakdown</div>
+              <div class="card-subtitle">Coverage across Programming, Web, Databases, and Cloud &amp; DevOps</div>
+            </div>
+          </div>
+          <div class="profile-kv-grid" id="groupedSkillsContainer">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Upload a resume to inspect domain coverage.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 CareerBoost</span>
+        <span>Resume Intelligence &amp; Job Matching Platform</span>
+      </footer>
     </div>
+  </div>
 
-    <div class="card card-mint" style="margin-bottom: 2rem;">
-      <h3 style="margin-bottom: 1.25rem; font-size: 1.05rem;">Verified Skills In System</h3>
-      <div id="skillsContainer" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
-        <p style="color: var(--text-secondary);">No skills indexed yet. Please upload your resume first.</p>
-      </div>
-    </div>
-
-    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-      <a href="upload-resume.html" class="btn">Update Resume →</a>
-      <a href="job-recommendations.html" class="btn btn-outline">Check Recommended Jobs</a>
-    </div>
-  </main>
-
-  <footer>
-    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
-  </footer>
-
-  <script src="js/liquid-ui.js"></script>
+  <script src="js/ui-shell.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/resume_v3.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', loadResumeData);
-  </script>
 </body>
 </html>

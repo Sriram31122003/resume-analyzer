@@ -31,6 +31,14 @@ const resumeSchema = new mongoose.Schema({
   },
   projects: {
     type: String
+  },
+  atsAnalysis: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
+  lastAnalyzedAt: {
+    type: Date,
+    default: null
   }
 }, {
   timestamps: true,

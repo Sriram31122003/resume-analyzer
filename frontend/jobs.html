@@ -3,49 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Explore Jobs – CareerBoost</title>
+  <title>Browse Jobs — CareerBoost</title>
   <meta name="description" content="Browse curated tech job openings across India with skill matching and salary ranges in INR.">
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-  <header>
-    <a href="index.html" class="logo">
-      <span class="logo-dot"></span>
-      CareerBoost
-    </a>
-    <nav class="nav-links" id="authLinks"></nav>
-  </header>
+<body class="has-sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <main class="dashboard-container">
-    <div class="dashboard-header">
-      <div class="dashboard-header-copy">
-        <h1>Explore Job Openings</h1>
-        <p>Browse live engineering and product roles across India. Click any role to view your compatibility score.</p>
-      </div>
-      <div class="header-graphic-badge">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <rect x="4" y="9" width="24" height="17" rx="4" stroke="#8ce0ff" stroke-width="1.8"/>
-          <path d="M11 9V6.5C11 5.4 11.9 4.5 13 4.5H19C20.1 4.5 21 5.4 21 6.5V9" stroke="#7ff5d4" stroke-width="1.8"/>
-          <path d="M4 16H28" stroke="rgba(255,255,255,0.28)" stroke-width="1.4"/>
-        </svg>
-        <div>
-          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">India Tech</div>
-          <div style="font-size: 0.88rem; color: var(--pastel-sky); font-weight: 700;">Live Openings</div>
+  <div class="app-shell" id="appShell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1>Explore Open Roles</h1>
+            <p>Browse live engineering and product openings across India. Select any role to inspect compatibility.</p>
+          </div>
+          <span class="role-pill" id="jobsCountBadge">Loading...</span>
         </div>
-      </div>
+
+        <div class="toolbar">
+          <input type="search" id="jobSearchInput" class="control-input toolbar-search" placeholder="Search by role, company, or skill (e.g. React, Swiggy)...">
+          <select id="jobLocationFilter" class="control-input toolbar-select">
+            <option value="">All locations</option>
+          </select>
+        </div>
+
+        <div class="jobs-grid" id="jobsContainer">
+          <p style="color: var(--text-muted); font-size: 0.875rem;">Loading job listings...</p>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>&copy; 2026 CareerBoost</span>
+        <span>Resume Intelligence &amp; Job Matching Platform</span>
+      </footer>
     </div>
+  </div>
 
-    <div class="jobs-grid" id="jobsContainer">
-      <p style="color: var(--text-secondary); padding: 1.5rem 0;">Loading job listings...</p>
-    </div>
-  </main>
-
-  <footer>
-    &copy; 2026 <a href="index.html">CareerBoost</a> · Empowering Indian Tech Talent
-  </footer>
-
-  <script src="js/liquid-ui.js"></script>
+  <script src="js/ui-shell.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/jobs.js"></script>
   <script>

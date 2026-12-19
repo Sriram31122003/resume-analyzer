@@ -34,7 +34,36 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['user', 'admin'],
     default: 'user',
-  }
+  },
+  employmentStatus: {
+    status: {
+      type: String,
+      enum: ['Not Hired', 'Hired'],
+      default: 'Not Hired',
+    },
+    companyName: {
+      type: String,
+      default: '',
+    },
+    jobTitle: {
+      type: String,
+      default: '',
+    },
+    hiredDate: {
+      type: Date,
+      default: null,
+    },
+    applicationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Application',
+      default: null,
+    },
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+  },
 }, {
   timestamps: true,
 });

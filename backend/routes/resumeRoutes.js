@@ -4,15 +4,20 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const { uploadResume, getMyResume } = require('../controllers/resumeController');
+const {
+  uploadResume,
+  getMyResume,
+  getATSAnalysis,
+  downloadATSReport
+} = require('../controllers/resumeController');
 const { protect } = require('../middleware/authMiddleware');
 
-// Setup multer storage
+// Disk storage for candidate PDF resumes
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     const dir = 'backend/uploads/';
-    if (!fs.existsSync(dir)){
-        fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
     }
     cb(null, dir);
   },
@@ -21,7 +26,6 @@ const storage = multer.diskStorage({
   }
 });
 
-// File filter (only PDFs)
 const fileFilter = (req, file, cb) => {
   if (file.mimetype === 'application/pdf') {
     cb(null, true);
@@ -30,7 +34,7 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ 
+const upload = multer({
   storage: storage,
   fileFilter: fileFilter,
   limits: {
@@ -41,5 +45,7 @@ const upload = multer({
 // Routes
 router.post('/upload', protect, upload.single('resume'), uploadResume);
 router.get('/my-resume', protect, getMyResume);
+router.get('/ats-analysis', protect, getATSAnalysis);
+router.get('/report', protect, downloadATSReport);
 
 module.exports = router;
