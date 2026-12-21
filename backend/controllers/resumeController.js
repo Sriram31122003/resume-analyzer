@@ -1,37 +1,156 @@
 const Resume = require('../models/Resume');
 const Job = require('../models/Job');
 const User = require('../models/User');
-const { parsePDF } = require('../services/resumeParser');
+const { parsePDFDetailed, hasPdfHeader } = require('../services/resumeParser');
 const { extractSkills } = require('../services/skillExtractor');
 const { analyzeResumeATS } = require('../services/atsAnalyzer');
 const { calculateMatch } = require('../services/matchingEngine');
 const { generateATSReportPDF } = require('../services/reportGenerator');
 const fs = require('fs');
+const path = require('path');
+
+// Always resolve relative to this file so local Windows and Render Linux agree with server.js
+const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
+
+// Log only non-PII diagnostic metadata (never resume text, filenames, or user details)
+const logUploadEvent = (level, stage, meta = {}) => {
+  const payload = JSON.stringify({
+    stage,
+    node: process.version,
+    ...meta
+  });
+  if (level === 'error') {
+    console.error('[RESUME_UPLOAD]', payload);
+  } else if (level === 'warn') {
+    console.warn('[RESUME_UPLOAD]', payload);
+  } else {
+    console.log('[RESUME_UPLOAD]', payload);
+  }
+};
+
+const safeRemoveOldUpload = (storedFilePath) => {
+  if (!storedFilePath) return;
+  try {
+    const baseName = path.basename(String(storedFilePath).replace(/\\/g, '/'));
+    if (!baseName || baseName === '.' || baseName === '..') return;
+    const targetPath = path.join(UPLOADS_DIR, baseName);
+    if (fs.existsSync(targetPath)) {
+      fs.unlinkSync(targetPath);
+    }
+  } catch (err) {
+    logUploadEvent('warn', 'old_file_cleanup_failed', { errorCode: err.code || null });
+  }
+};
+
+const persistPdfToUploads = (userId, buffer) => {
+  const savedFileName = `${userId}-${Date.now()}.pdf`;
+  const relativeKey = `backend/uploads/${savedFileName}`;
+  try {
+    if (!fs.existsSync(UPLOADS_DIR)) {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    }
+    fs.writeFileSync(path.join(UPLOADS_DIR, savedFileName), buffer);
+    return { filePath: relativeKey, persistedToDisk: true };
+  } catch (err) {
+    logUploadEvent('warn', 'disk_persist_failed', {
+      errorCode: err.code || null,
+      errorMessage: err.message
+    });
+    return { filePath: relativeKey, persistedToDisk: false };
+  }
+};
 
 // @desc    Upload & Parse Resume (also computes ATS analysis)
 // @route   POST /api/resume/upload
 // @access  Private
 const uploadResume = async (req, res) => {
+  const startMs = Date.now();
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'Please upload a PDF file' });
+    if (!req.file || !req.file.buffer || req.file.buffer.length === 0) {
+      logUploadEvent('warn', 'missing_file', {
+        hasFile: Boolean(req.file),
+        hasBuffer: Boolean(req.file && req.file.buffer)
+      });
+      return res.status(400).json({
+        code: 'NO_FILE',
+        message: 'Please upload a PDF file'
+      });
     }
 
-    const filePath = req.file.path;
-    const fileName = req.file.originalname;
+    const fileBuffer = req.file.buffer;
+    const fileName = req.file.originalname || 'resume.pdf';
+    const fileExt = path.extname(fileName).toLowerCase() || 'none';
+    const mimeType = String(req.file.mimetype || 'unknown').toLowerCase();
+    const sizeBytes = fileBuffer.length;
+    const pdfMagicValid = hasPdfHeader(fileBuffer);
 
-    let extractedText = '';
+    if (!pdfMagicValid) {
+      logUploadEvent('warn', 'invalid_pdf_header', {
+        fileExt,
+        mimeType,
+        sizeBytes,
+        pdfMagicValid
+      });
+      return res.status(400).json({
+        code: 'INVALID_PDF',
+        message: 'The uploaded file is not a valid PDF document. Please export or save your resume as a PDF and try again.'
+      });
+    }
+
+    let parseResult;
     try {
-      extractedText = await parsePDF(filePath);
+      parseResult = await parsePDFDetailed(fileBuffer);
     } catch (parseErr) {
-      console.error('PDF Parse Error:', parseErr.message);
-      return res.status(400).json({ message: 'Failed to parse PDF file. Please ensure it is a valid text-based PDF.' });
+      logUploadEvent('error', 'pdf_parse_failed', {
+        fileExt,
+        mimeType,
+        sizeBytes,
+        pdfMagicValid,
+        errorCode: parseErr.code || 'PDF_PARSE_ERROR',
+        errorName: parseErr.causeName || parseErr.name || 'Error',
+        errorMessage: parseErr.message,
+        durationMs: Date.now() - startMs
+      });
+      return res.status(400).json({
+        code: 'PDF_PARSE_FAILED',
+        message: 'Failed to parse PDF file. Please ensure it is a valid text-based PDF.'
+      });
+    }
+
+    const extractedText = parseResult.text || '';
+    const trimmedText = extractedText.trim();
+    const wordCount = trimmedText ? trimmedText.split(/\s+/).length : 0;
+
+    if (!trimmedText) {
+      logUploadEvent('warn', 'empty_pdf_text', {
+        fileExt,
+        mimeType,
+        sizeBytes,
+        numPages: parseResult.numPages,
+        textLength: 0,
+        durationMs: Date.now() - startMs
+      });
+      return res.status(400).json({
+        code: 'EMPTY_PDF_TEXT',
+        message: 'No selectable text could be extracted from this PDF. Please upload a text-based PDF rather than a scanned image.'
+      });
     }
 
     const extractedSkills = extractSkills(extractedText);
 
     if (!extractedSkills || extractedSkills.length === 0) {
+      logUploadEvent('warn', 'no_skills_found', {
+        fileExt,
+        mimeType,
+        sizeBytes,
+        numPages: parseResult.numPages,
+        textLength: trimmedText.length,
+        wordCount,
+        skillsCount: 0,
+        durationMs: Date.now() - startMs
+      });
       return res.status(400).json({
+        code: 'NO_SKILLS_FOUND',
         message: 'No technical skills could be found in this document. Please ensure you are uploading a valid resume containing your technical skills.'
       });
     }
@@ -39,12 +158,12 @@ const uploadResume = async (req, res) => {
     const jobs = await Job.find({}).select('title company requiredSkills');
     const atsAnalysis = analyzeResumeATS(extractedText, extractedSkills, jobs);
 
+    const { filePath, persistedToDisk } = persistPdfToUploads(req.user._id, fileBuffer);
+
     let resume = await Resume.findOne({ userId: req.user._id });
 
     if (resume) {
-      if (resume.filePath && fs.existsSync(resume.filePath)) {
-        fs.unlinkSync(resume.filePath);
-      }
+      safeRemoveOldUpload(resume.filePath);
 
       resume.fileName = fileName;
       resume.filePath = filePath;
@@ -65,6 +184,20 @@ const uploadResume = async (req, res) => {
       });
     }
 
+    logUploadEvent('info', 'upload_success', {
+      fileExt,
+      mimeType,
+      sizeBytes,
+      numPages: parseResult.numPages,
+      parserVersion: parseResult.version,
+      textLength: trimmedText.length,
+      wordCount,
+      skillsCount: extractedSkills.length,
+      atsScore: atsAnalysis.atsScore,
+      persistedToDisk,
+      durationMs: Date.now() - startMs
+    });
+
     res.status(201).json({
       message: 'Resume uploaded and analyzed successfully',
       resume: {
@@ -75,7 +208,12 @@ const uploadResume = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error(error);
+    logUploadEvent('error', 'unexpected_error', {
+      errorName: error.name || 'Error',
+      errorCode: error.code || null,
+      errorMessage: error.message,
+      durationMs: Date.now() - startMs
+    });
     res.status(500).json({ message: error.message || 'Server Error' });
   }
 };
@@ -88,6 +226,9 @@ const getMyResume = async (req, res) => {
     const resume = await Resume.findOne({ userId: req.user._id });
 
     if (!resume) {
+      if (req.query.optional === '1') {
+        return res.json(null);
+      }
       return res.status(404).json({ message: 'No resume found for this user' });
     }
 
@@ -111,6 +252,9 @@ const getATSAnalysis = async (req, res) => {
   try {
     const resume = await Resume.findOne({ userId: req.user._id });
     if (!resume) {
+      if (req.query.optional === '1') {
+        return res.json({ exists: false, resume: null, atsAnalysis: null });
+      }
       return res.status(404).json({ message: 'No resume uploaded yet. Please upload a PDF resume first.' });
     }
 

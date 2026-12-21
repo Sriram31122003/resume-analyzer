@@ -111,7 +111,10 @@
       e.preventDefault();
       dropZone.classList.remove('drag-over');
       const files = e.dataTransfer.files;
-      if (files && files.length > 0 && files[0].type === 'application/pdf') {
+      const dropped = files && files.length > 0 ? files[0] : null;
+      const isPdfMime = dropped && ['application/pdf', 'application/x-pdf', 'application/acrobat', 'application/vnd.pdf'].includes((dropped.type || '').toLowerCase());
+      const isPdfExt = dropped && /\.pdf$/i.test(dropped.name || '');
+      if (dropped && (isPdfMime || isPdfExt)) {
         fileInput.files = files;
         showFileInfo(fileInput);
       } else {

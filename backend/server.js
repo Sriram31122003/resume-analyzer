@@ -20,6 +20,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Avoid browser 404 console noise for missing favicon.ico
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // Static folder for uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -46,10 +49,21 @@ app.get('/', (req, res) => {
   res.send('API is running...');
 });
 
-// Global error handler (catches multer and other unhandled errors)
+// Global error handler (preserves 4xx status codes for upload/validation errors)
 app.use((err, req, res, next) => {
-  console.error('Global Error Handler:', err);
-  res.status(500).json({ message: err.message || 'Internal Server Error' });
+  const status = err.code === 'LIMIT_FILE_SIZE'
+    ? 413
+    : (err.statusCode || err.status || (err.name === 'MulterError' ? 400 : 500));
+  console.error('Global Error Handler:', {
+    status,
+    name: err.name || 'Error',
+    code: err.code || null,
+    message: err.message
+  });
+  res.status(status).json({
+    code: err.code || null,
+    message: err.message || 'Internal Server Error'
+  });
 });
 
 const PORT = process.env.PORT || 5000;

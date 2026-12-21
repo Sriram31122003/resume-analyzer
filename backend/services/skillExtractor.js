@@ -5,9 +5,12 @@ const skillsDictionary = {
   tools: ['Git', 'GitHub', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'Linux', 'Jenkins']
 };
 
-const extractSkills = (text) => {
+const extractSkills = (text = '') => {
   const extractedSkills = new Set();
-  const lowerText = text.toLowerCase();
+  const normalizedText = String(text || '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '')
+    .toLowerCase();
 
   // Combine all skills into one array for searching
   const allSkills = [
@@ -20,11 +23,13 @@ const extractSkills = (text) => {
   allSkills.forEach(skill => {
     // Escape regex special characters in skill names (e.g., C++, Node.js)
     const escapedSkill = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    
-    // Create regex with word boundaries for exact matching
-    const regex = new RegExp(`\\b${escapedSkill}\\b`, 'i');
-    
-    if (regex.test(lowerText)) {
+
+    // Use alphanumeric/symbol lookarounds instead of \b so skills with
+    // non-word characters (such as C++) match reliably, and "C++" does not
+    // falsely match standalone "C".
+    const regex = new RegExp(`(?<![a-z0-9_+#])${escapedSkill}(?![a-z0-9_+#])`, 'i');
+
+    if (regex.test(normalizedText)) {
       extractedSkills.add(skill);
     }
   });

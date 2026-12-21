@@ -122,6 +122,15 @@ const initUploadHandler = () => {
       return;
     }
 
+    if (file.size > 5 * 1024 * 1024) {
+      if (msgEl) {
+        msgEl.className = 'message error';
+        msgEl.textContent = 'PDF file exceeds the 5 MB size limit. Please upload a smaller file.';
+        msgEl.style.display = 'block';
+      }
+      return;
+    }
+
     const token = localStorage.getItem('token');
     if (!token) {
       window.location.href = 'login.html';
@@ -142,7 +151,13 @@ const initUploadHandler = () => {
         body: formData
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { message: `Server returned an unexpected response (HTTP ${res.status}).` };
+      }
 
       if (res.ok) {
         if (msgEl) {
@@ -248,13 +263,15 @@ const loadResumeData = async () => {
   let recommendations = [];
 
   try {
-    const atsRes = await fetch(`${RESUME_API_URL}/ats-analysis`, {
+    const atsRes = await fetch(`${RESUME_API_URL}/ats-analysis?optional=1`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     if (atsRes.ok) {
       const payload = await atsRes.json();
-      resume = payload.resume;
-      atsAnalysis = payload.atsAnalysis;
+      if (payload && payload.resume && payload.atsAnalysis) {
+        resume = payload.resume;
+        atsAnalysis = payload.atsAnalysis;
+      }
     }
   } catch (err) {
     console.error('Failed to fetch ATS analysis:', err);
@@ -447,8 +464,8 @@ const loadResumeData = async () => {
           <div class="kv-label">${cat.category} (${cat.available.length}/${cat.totalInCategory})</div>
           <div style="margin-top:0.35rem; display:flex; flex-wrap:wrap; gap:0.25rem;">
             ${cat.available.length > 0
-              ? cat.available.map((s) => `<span class="skill-badge skill-matched">${s}</span>`).join('')
-              : '<span style="font-size:0.8rem; color:var(--text-muted);">None detected</span>'}
+          ? cat.available.map((s) => `<span class="skill-badge skill-matched">${s}</span>`).join('')
+          : '<span style="font-size:0.8rem; color:var(--text-muted);">None detected</span>'}
           </div>
         </div>
       `).join('');
@@ -560,7 +577,7 @@ const loadProfilePage = async () => {
   try {
     const [profileRes, resumeRes, appsRes] = await Promise.all([
       fetch(`${window.API_ORIGIN}/api/auth/profile`, { headers: { 'Authorization': `Bearer ${token}` } }),
-      fetch(`${RESUME_API_URL}/my-resume`, { headers: { 'Authorization': `Bearer ${token}` } }),
+      fetch(`${RESUME_API_URL}/my-resume?optional=1`, { headers: { 'Authorization': `Bearer ${token}` } }),
       fetch(`${window.API_ORIGIN}/api/applications/my-applications`, { headers: { 'Authorization': `Bearer ${token}` } })
     ]);
 
@@ -699,8 +716,8 @@ const loadProfilePage = async () => {
 
     const resumeSummaryEl = document.getElementById('profileResumeSummary');
     if (resumeSummaryEl) {
-      if (resumeRes.ok) {
-        const resume = await resumeRes.json();
+      const resume = resumeRes.ok ? await resumeRes.json() : null;
+      if (resume && resume._id) {
         resumeSummaryEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
             <div>
