@@ -60,32 +60,50 @@ const persistPdfToUploads = (userId, buffer) => {
   }
 };
 
+const getClientPlatform = (req) => {
+  const ua = String(req?.headers?.['user-agent'] || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  if (/mobile/.test(ua)) return 'mobile_other';
+  return 'desktop';
+};
+
+const ensurePdfDisplayName = (rawName = '') => {
+  const cleaned = path.basename(String(rawName || '').trim().replace(/[\r\n"]/g, '')) || 'resume.pdf';
+  return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
+};
+
 // @desc    Upload & Parse Resume (also computes ATS analysis)
 // @route   POST /api/resume/upload
 // @access  Private
 const uploadResume = async (req, res) => {
   const startMs = Date.now();
+  const platform = getClientPlatform(req);
   try {
     if (!req.file || !req.file.buffer || req.file.buffer.length === 0) {
       logUploadEvent('warn', 'missing_file', {
+        platform,
         hasFile: Boolean(req.file),
-        hasBuffer: Boolean(req.file && req.file.buffer)
+        hasBuffer: Boolean(req.file && req.file.buffer),
+        bufferLength: req.file && req.file.buffer ? req.file.buffer.length : 0
       });
       return res.status(400).json({
         code: 'NO_FILE',
-        message: 'Please upload a PDF file'
+        message: 'No PDF file data was received. If the file is stored in Google Drive or iCloud, please download it to your device and try again.'
       });
     }
 
     const fileBuffer = req.file.buffer;
-    const fileName = req.file.originalname || 'resume.pdf';
-    const fileExt = path.extname(fileName).toLowerCase() || 'none';
-    const mimeType = String(req.file.mimetype || 'unknown').toLowerCase();
+    const rawOriginalName = req.file.originalname || 'resume.pdf';
+    const fileName = ensurePdfDisplayName(rawOriginalName);
+    const fileExt = path.extname(rawOriginalName).toLowerCase() || 'none';
+    const mimeType = String(req.file.mimetype || 'empty').split(';')[0].toLowerCase().trim() || 'empty';
     const sizeBytes = fileBuffer.length;
     const pdfMagicValid = hasPdfHeader(fileBuffer);
 
     if (!pdfMagicValid) {
       logUploadEvent('warn', 'invalid_pdf_header', {
+        platform,
         fileExt,
         mimeType,
         sizeBytes,
@@ -102,6 +120,7 @@ const uploadResume = async (req, res) => {
       parseResult = await parsePDFDetailed(fileBuffer);
     } catch (parseErr) {
       logUploadEvent('error', 'pdf_parse_failed', {
+        platform,
         fileExt,
         mimeType,
         sizeBytes,
@@ -113,7 +132,7 @@ const uploadResume = async (req, res) => {
       });
       return res.status(400).json({
         code: 'PDF_PARSE_FAILED',
-        message: 'Failed to parse PDF file. Please ensure it is a valid text-based PDF.'
+        message: 'Failed to parse PDF file. Please ensure it is a valid text-based PDF (not password-protected or corrupted).'
       });
     }
 
@@ -123,6 +142,7 @@ const uploadResume = async (req, res) => {
 
     if (!trimmedText) {
       logUploadEvent('warn', 'empty_pdf_text', {
+        platform,
         fileExt,
         mimeType,
         sizeBytes,
@@ -140,6 +160,7 @@ const uploadResume = async (req, res) => {
 
     if (!extractedSkills || extractedSkills.length === 0) {
       logUploadEvent('warn', 'no_skills_found', {
+        platform,
         fileExt,
         mimeType,
         sizeBytes,
@@ -185,6 +206,7 @@ const uploadResume = async (req, res) => {
     }
 
     logUploadEvent('info', 'upload_success', {
+      platform,
       fileExt,
       mimeType,
       sizeBytes,

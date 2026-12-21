@@ -101,6 +101,55 @@ const renderHiredNotificationBanner = (user) => {
   }
 };
 
+const MAX_PDF_BYTES = 5 * 1024 * 1024;
+const UPLOAD_TIMEOUT_MS = 60000;
+
+const readFileAsArrayBuffer = (file) => {
+  if (file && typeof file.arrayBuffer === 'function') {
+    return file.arrayBuffer();
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Unable to read selected file.'));
+    reader.readAsArrayBuffer(file);
+  });
+};
+
+const bufferHasPdfHeader = (arrayBuffer) => {
+  const bytes = new Uint8Array(arrayBuffer, 0, Math.min(1024, arrayBuffer.byteLength));
+  // "%PDF-" in ASCII: [0x25, 0x50, 0x44, 0x46, 0x2D]
+  for (let i = 0; i <= bytes.length - 5; i++) {
+    if (
+      bytes[i] === 0x25 &&
+      bytes[i + 1] === 0x50 &&
+      bytes[i + 2] === 0x44 &&
+      bytes[i + 3] === 0x46 &&
+      bytes[i + 4] === 0x2d
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const buildSafePdfFilename = (rawName = '') => {
+  const cleaned = String(rawName || '')
+    .trim()
+    .split(/[\\/]/)
+    .pop()
+    .replace(/[\r\n"]/g, '');
+  if (!cleaned) return 'resume.pdf';
+  return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
+};
+
+const setUploadStatusMessage = (msgEl, text, type = 'error') => {
+  if (!msgEl) return;
+  msgEl.className = `message ${type}`;
+  msgEl.textContent = text;
+  msgEl.style.display = 'block';
+};
+
 // Handle PDF Resume Upload (upload-resume.html)
 const initUploadHandler = () => {
   const uploadBtn = document.getElementById('uploadBtn');
@@ -110,24 +159,16 @@ const initUploadHandler = () => {
     e.preventDefault();
 
     const fileInput = document.getElementById('resumeFile');
-    const file = fileInput ? fileInput.files[0] : null;
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
     const msgEl = document.getElementById('uploadMsg');
 
     if (!file) {
-      if (msgEl) {
-        msgEl.className = 'message error';
-        msgEl.textContent = 'Please select a PDF resume file to upload.';
-        msgEl.style.display = 'block';
-      }
+      setUploadStatusMessage(msgEl, 'Please select a PDF resume file to upload.');
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      if (msgEl) {
-        msgEl.className = 'message error';
-        msgEl.textContent = 'PDF file exceeds the 5 MB size limit. Please upload a smaller file.';
-        msgEl.style.display = 'block';
-      }
+    if (file.size > MAX_PDF_BYTES) {
+      setUploadStatusMessage(msgEl, 'PDF file exceeds the 5 MB size limit. Please upload a smaller file.');
       return;
     }
 
@@ -137,18 +178,70 @@ const initUploadHandler = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append('resume', file);
-
     const originalText = uploadBtn.textContent;
-    uploadBtn.textContent = 'Analyzing resume & ATS score...';
+    uploadBtn.textContent = 'Reading PDF file...';
     uploadBtn.disabled = true;
 
+    let arrayBuffer;
     try {
+      // Materialize file bytes before FormData append so mobile content:// URIs
+      // (Google Drive, WhatsApp, Android Files) and iOS iCloud placeholders cannot
+      // stream as empty or unreadable multipart bodies.
+      arrayBuffer = await readFileAsArrayBuffer(file);
+    } catch {
+      uploadBtn.textContent = originalText;
+      uploadBtn.disabled = false;
+      setUploadStatusMessage(
+        msgEl,
+        'Could not read the selected file from your device. If it is stored in Google Drive, WhatsApp, or iCloud, download it to local storage and try again.'
+      );
+      return;
+    }
+
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+      uploadBtn.textContent = originalText;
+      uploadBtn.disabled = false;
+      setUploadStatusMessage(
+        msgEl,
+        'The selected file appears to be empty (0 bytes). Please download the PDF to your device storage before uploading.'
+      );
+      return;
+    }
+
+    if (arrayBuffer.byteLength > MAX_PDF_BYTES) {
+      uploadBtn.textContent = originalText;
+      uploadBtn.disabled = false;
+      setUploadStatusMessage(msgEl, 'PDF file exceeds the 5 MB size limit. Please upload a smaller file.');
+      return;
+    }
+
+    if (!bufferHasPdfHeader(arrayBuffer)) {
+      uploadBtn.textContent = originalText;
+      uploadBtn.disabled = false;
+      setUploadStatusMessage(
+        msgEl,
+        'The selected file is not a valid PDF document. Please select or export your resume as a PDF file.'
+      );
+      return;
+    }
+
+    const safeFileName = buildSafePdfFilename(file.name);
+    const pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
+    const formData = new FormData();
+    formData.append('resume', pdfBlob, safeFileName);
+
+    uploadBtn.textContent = 'Analyzing resume & ATS score...';
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS) : null;
+
+    try {
+      // Do NOT set Content-Type manually so the browser sets multipart boundary.
       const res = await fetch(`${RESUME_API_URL}/upload`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
-        body: formData
+        body: formData,
+        ...(controller ? { signal: controller.signal } : {})
       });
 
       const rawText = await res.text();
@@ -160,33 +253,43 @@ const initUploadHandler = () => {
       }
 
       if (res.ok) {
-        if (msgEl) {
-          const count = data.resume?.extractedSkills?.length || 0;
-          const ats = data.resume?.atsAnalysis?.atsScore ?? 0;
-          msgEl.className = 'message success';
-          msgEl.textContent = `Parsed ${count} skills · ATS Score: ${ats}/100. Opening ATS analysis...`;
-          msgEl.style.display = 'block';
-        }
+        const count = data.resume?.extractedSkills?.length || 0;
+        const ats = data.resume?.atsAnalysis?.atsScore ?? 0;
+        setUploadStatusMessage(msgEl, `Parsed ${count} skills · ATS Score: ${ats}/100. Opening ATS analysis...`, 'success');
         setTimeout(() => {
           window.location.href = 'resume-analysis.html';
         }, 900);
       } else {
         uploadBtn.textContent = originalText;
         uploadBtn.disabled = false;
-        if (msgEl) {
-          msgEl.className = 'message error';
-          msgEl.textContent = data.message || 'Upload failed. Please check the PDF file.';
-          msgEl.style.display = 'block';
+
+        let friendlyMessage = data.message || `Upload failed (HTTP ${res.status}). Please check the PDF file.`;
+        if (res.status === 401) {
+          friendlyMessage = 'Your session has expired. Please sign in again and re-upload your resume.';
+        } else if (res.status === 413) {
+          friendlyMessage = data.message || 'PDF file exceeds the 5 MB size limit. Please upload a smaller file.';
+        } else if (data.code && !data.message) {
+          friendlyMessage = `Upload rejected (${data.code}). Please try another text-based PDF.`;
         }
+
+        setUploadStatusMessage(msgEl, friendlyMessage);
       }
     } catch (error) {
       uploadBtn.textContent = originalText;
       uploadBtn.disabled = false;
-      if (msgEl) {
-        msgEl.className = 'message error';
-        msgEl.textContent = 'Network or server error while uploading resume.';
-        msgEl.style.display = 'block';
+      if (error && error.name === 'AbortError') {
+        setUploadStatusMessage(
+          msgEl,
+          'Upload timed out. On mobile networks or server wake-up, please wait a few seconds and try again.'
+        );
+      } else {
+        setUploadStatusMessage(
+          msgEl,
+          'Network error while uploading resume. Please check your internet connection and try again.'
+        );
       }
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   });
 };

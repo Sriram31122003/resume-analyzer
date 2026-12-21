@@ -35,13 +35,20 @@
 
             <div id="uploadMsg" class="message"></div>
 
-            <label for="resumeFile" class="upload-zone" id="dropZone">
+            <label for="resumeFile" class="upload-zone" id="dropZone" style="position: relative;">
               <div class="upload-icon-box">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </div>
-              <h3 style="font-size: 1rem; margin-bottom: 0.3rem;">Drag and drop your PDF here</h3>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">or click to browse files from your device</p>
-              <input type="file" id="resumeFile" accept=".pdf,application/pdf" style="display: none;" onchange="showFileInfo(this)">
+              <h3 style="font-size: 1rem; margin-bottom: 0.3rem;">Tap to select or drag your PDF here</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Choose a text-based PDF resume from your device</p>
+              <input
+                type="file"
+                id="resumeFile"
+                name="resume"
+                accept="application/pdf,.pdf"
+                style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; opacity: 0;"
+                onchange="showFileInfo(this)"
+              >
             </label>
 
             <div class="file-preview" id="fileInfo">
@@ -86,12 +93,25 @@
       const info = document.getElementById('fileInfo');
       const nameEl = document.getElementById('fileName');
       const metaEl = document.getElementById('fileMeta');
+      const msgEl = document.getElementById('uploadMsg');
+
+      if (msgEl) {
+        msgEl.style.display = 'none';
+        msgEl.textContent = '';
+      }
+
       if (input.files && input.files[0]) {
         const file = input.files[0];
-        nameEl.textContent = file.name;
+        const displayName = file.name || 'resume.pdf';
         const sizeText = window.formatBytes ? window.formatBytes(file.size) : `${Math.round(file.size / 1024)} KB`;
-        metaEl.textContent = `${sizeText} · ${file.type || 'application/pdf'} · Ready to analyze`;
+        const typeText = file.type || 'PDF (MIME not reported)';
+        nameEl.textContent = displayName;
+        metaEl.textContent = file.size > 0
+          ? `${sizeText} · ${typeText} · Ready to analyze`
+          : `0 B · ${typeText} · File appears empty (download locally if in cloud storage)`;
         info.classList.add('show');
+      } else {
+        info.classList.remove('show');
       }
     }
 
@@ -112,11 +132,17 @@
       dropZone.classList.remove('drag-over');
       const files = e.dataTransfer.files;
       const dropped = files && files.length > 0 ? files[0] : null;
-      const isPdfMime = dropped && ['application/pdf', 'application/x-pdf', 'application/acrobat', 'application/vnd.pdf'].includes((dropped.type || '').toLowerCase());
+      const mime = ((dropped && dropped.type) || '').split(';')[0].trim().toLowerCase();
+      const isPdfMime = ['application/pdf', 'application/x-pdf', 'application/acrobat', 'application/vnd.pdf', 'text/pdf'].includes(mime);
+      const isGenericMime = ['', 'application/octet-stream', 'binary/octet-stream'].includes(mime);
       const isPdfExt = dropped && /\.pdf$/i.test(dropped.name || '');
-      if (dropped && (isPdfMime || isPdfExt)) {
-        fileInput.files = files;
-        showFileInfo(fileInput);
+      if (dropped && (isPdfMime || isPdfExt || isGenericMime)) {
+        try {
+          fileInput.files = files;
+        } catch {
+          // Some older mobile WebKit builds treat input.files as read-only
+        }
+        showFileInfo({ files });
       } else {
         const msgEl = document.getElementById('uploadMsg');
         if (msgEl) {

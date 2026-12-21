@@ -16,23 +16,62 @@ const ALLOWED_PDF_MIME_TYPES = new Set([
   'application/pdf',
   'application/x-pdf',
   'application/acrobat',
-  'application/vnd.pdf'
+  'application/vnd.pdf',
+  'applications/vnd.pdf',
+  'text/pdf',
+  'text/x-pdf'
 ]);
 
+// Mobile browsers (Android Chrome/Firefox, iOS Safari) and cloud file providers
+// (Google Drive, WhatsApp, iCloud, content:// URIs) frequently send empty or generic
+// binary MIME types and sometimes omit the .pdf extension for valid PDF files.
+const GENERIC_BINARY_MIME_TYPES = new Set([
+  '',
+  'application/octet-stream',
+  'binary/octet-stream',
+  'application/force-download',
+  'application/x-download',
+  'application/unknown'
+]);
+
+const normalizeMime = (rawMime = '') =>
+  String(rawMime || '').split(';')[0].toLowerCase().trim();
+
+const getClientPlatform = (req) => {
+  const ua = String(req.headers['user-agent'] || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  if (/mobile/.test(ua)) return 'mobile_other';
+  return 'desktop';
+};
+
 // Use memory storage so parsing never depends on relative/ephemeral disk paths.
-// Actual PDF magic-header validation (%PDF-) is performed before persisting to disk.
+// Actual PDF magic-header validation (%PDF-) is always enforced on the file buffer.
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const mime = String(file.mimetype || '').toLowerCase().trim();
+  const mime = normalizeMime(file.mimetype);
   const ext = path.extname(String(file.originalname || '')).toLowerCase();
 
   const hasPdfMime = ALLOWED_PDF_MIME_TYPES.has(mime);
-  const isOctetPdf = mime === 'application/octet-stream' && ext === '.pdf';
+  const hasPdfExt = ext === '.pdf';
+  const hasGenericMime = GENERIC_BINARY_MIME_TYPES.has(mime);
+  // Busboy defaults missing/empty multipart Content-Type headers to "text/plain"
+  // (RFC 7578). Allow extensionless text/plain through strictly so %PDF- magic-byte
+  // validation in uploadResume decides whether it is a valid PDF.
+  const isOmittedMobileMime = mime === 'text/plain' && ext === '';
 
-  if (hasPdfMime || isOctetPdf) {
+  if (hasPdfMime || hasPdfExt || hasGenericMime || isOmittedMobileMime) {
     return cb(null, true);
   }
+
+  console.warn('[RESUME_UPLOAD]', JSON.stringify({
+    stage: 'file_filter_rejected',
+    platform: getClientPlatform(req),
+    mimeTypeRaw: String(file.mimetype || ''),
+    mimeTypeBase: mime || 'empty',
+    fileExt: ext || 'none'
+  }));
 
   const err = new Error('Not a PDF file! Please upload only PDFs.');
   err.statusCode = 400;
@@ -56,6 +95,7 @@ const handleResumeUpload = (req, res, next) => {
     const contentLength = Number(req.headers['content-length'] || 0) || null;
     console.warn('[RESUME_UPLOAD]', JSON.stringify({
       stage: 'multer_error',
+      platform: getClientPlatform(req),
       code: err.code || 'UPLOAD_ERROR',
       name: err.name || 'Error',
       message: err.message,
